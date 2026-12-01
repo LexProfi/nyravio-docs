@@ -11,6 +11,8 @@
 # Production:   https://docs.nyravio.com (via Traefik)
 #
 
+name: nyravio-docs
+
 services:
   docs:
     build:
