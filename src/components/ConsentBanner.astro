@@ -1,0 +1,156 @@
+---
+/**
+ * Cookie consent banner.
+ * Appears on first visit when no consent decision is stored.
+ * Dispatches "nyravio:consent" CustomEvent for GA4 script to listen.
+ * Adapted from nyravio-site SiteConsent component for Starlight theme.
+ */
+---
+
+<div class="consent" data-consent hidden role="region" aria-label="Cookie consent">
+  <div class="consent-inner">
+    <p class="consent-text">
+      This site uses cookies for analytics. You choose whether to allow them.
+      <a
+        href="https://nyravio.com/privacy#analytics"
+        class="consent-link"
+        target="_blank"
+        rel="noopener"
+      >
+        Privacy policy
+      </a>
+    </p>
+    <div class="consent-actions">
+      <button class="consent-btn consent-btn-reject" data-consent-reject> Reject </button>
+      <button class="consent-btn consent-btn-accept" data-consent-accept> Accept </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .consent {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 200;
+    background: var(--sl-color-bg-nav);
+    border-top: 2px solid var(--sl-color-hairline-shade);
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.25);
+    transform: translateY(0);
+    opacity: 1;
+    transition:
+      transform 300ms cubic-bezier(0.25, 0.1, 0.25, 1),
+      opacity 300ms cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+  .consent[hidden] {
+    display: none;
+  }
+  .consent-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  .consent-text {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--sl-color-gray-3);
+  }
+  .consent-link {
+    color: var(--sl-color-blue);
+    text-decoration: none;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: color 150ms cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+  .consent-link:hover {
+    color: var(--sl-color-white);
+  }
+  .consent-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+  .consent-btn {
+    font-family: var(--sl-font-mono);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.5rem 1.25rem;
+    border-radius: 2px;
+    cursor: pointer;
+    transition:
+      background 150ms cubic-bezier(0.25, 0.1, 0.25, 1),
+      border-color 150ms cubic-bezier(0.25, 0.1, 0.25, 1),
+      color 150ms cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+  .consent-btn-reject {
+    background: transparent;
+    border: 1px solid var(--sl-color-gray-4);
+    color: var(--sl-color-gray-3);
+  }
+  .consent-btn-reject:hover {
+    border-color: var(--sl-color-white);
+    color: var(--sl-color-white);
+  }
+  .consent-btn-accept {
+    background: var(--sl-color-accent);
+    border: 1px solid var(--sl-color-accent);
+    color: #fff;
+  }
+  .consent-btn-accept:hover {
+    background: var(--sl-color-accent-high);
+    border-color: var(--sl-color-accent-high);
+  }
+  .consent-btn:focus-visible {
+    outline: 2px solid var(--sl-color-blue);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 600px) {
+    .consent-inner {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.75rem;
+    }
+    .consent-actions {
+      justify-content: flex-end;
+    }
+  }
+</style>
+
+<script>
+  const banner = document.querySelector("[data-consent]");
+  const acceptBtn = document.querySelector("[data-consent-accept]");
+  const rejectBtn = document.querySelector("[data-consent-reject]");
+
+  function hideBanner() {
+    if (banner) banner.setAttribute("hidden", "");
+  }
+
+  function handleDecision(accepted: boolean) {
+    localStorage.setItem("nyravio-consent", accepted ? "accepted" : "rejected");
+    hideBanner();
+    window.dispatchEvent(new CustomEvent("nyravio:consent", { detail: { accepted } }));
+  }
+
+  if (banner) {
+    const stored = localStorage.getItem("nyravio-consent");
+    if (!stored) {
+      banner.removeAttribute("hidden");
+    }
+  }
+
+  if (acceptBtn) {
+    acceptBtn.addEventListener("click", () => handleDecision(true));
+  }
+  if (rejectBtn) {
+    rejectBtn.addEventListener("click", () => handleDecision(false));
+  }
+</script>

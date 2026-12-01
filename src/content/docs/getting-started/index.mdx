@@ -1,0 +1,65 @@
+---
+title: Introduction
+description: Nyravio is an open-source, self-hosted AI workspace that brings models, conversations, projects, knowledge, memory, tools, and artifacts together.
+---
+
+import { LinkCard, CardGrid } from "@astrojs/starlight/components";
+
+**Nyravio** is an open-source, self-hosted AI workspace.
+
+It brings AI models, conversations, projects, knowledge, memory, tools, and the results of your work together in one place. Work with cloud and local models, use your own data, connect external tools, and create fully featured artifacts — from documents and source code to diagrams and interactive components.
+
+Nyravio is licensed under [Apache License 2.0](https://github.com/LexProfi/Nyravio/blob/main/LICENSE) and designed to run on your own infrastructure.
+
+:::note
+Nyravio is in active development. No stable release has been published yet. You can build and run the latest development state from source.
+:::
+
+## Key capabilities
+
+- **Multi-model support** — connect OpenAI, Anthropic (Claude), Google (Gemini), Ollama, and OpenAI-compatible providers.
+- **Context Engine** — server-side context assembly with budget-aware prompt window management and history compression.
+- **Knowledge base** — document ingestion, vector embeddings, semantic search, and hybrid retrieval.
+- **Personal memory** — persist important information across conversations.
+- **Artifact Canvas** — dedicated workspace for code, documents, tables, charts, diagrams, and interactive components.
+- **Tool execution** — Model Context Protocol (MCP) support with configurable trust levels and approval controls.
+- **Agent Mode** — multi-step task orchestration with tool interaction and progress monitoring.
+- **Projects** — organize participants, conversations, instructions, and knowledge collections.
+- **Administration** — users, groups, roles, permissions, MFA, OIDC/SAML federation, API keys, and audit.
+
+## Architecture at a glance
+
+| Component           | Technologies                                 |
+| ------------------- | -------------------------------------------- |
+| Backend             | Java 21, Spring Boot 4.1, Spring Security    |
+| Frontend            | Svelte 5, SvelteKit 3, TypeScript            |
+| Database            | PostgreSQL 16, pgvector, Flyway              |
+| Document processing | Apache Tika                                  |
+| Models              | OpenAI-compatible, Anthropic, Google, Ollama |
+| Tools               | Model Context Protocol (MCP)                 |
+| Deployment          | Docker, Docker Compose                       |
+
+## Next steps
+
+<CardGrid>
+  <LinkCard
+    title="System Requirements"
+    href="/getting-started/system-requirements/"
+    description="Hardware, software, and provider prerequisites."
+  />
+  <LinkCard
+    title="Quick Start"
+    href="/getting-started/quick-start/"
+    description="Get Nyravio running in minutes."
+  />
+  <LinkCard
+    title="Docker Installation"
+    href="/installation/docker/"
+    description="Production-ready Docker deployment."
+  />
+  <LinkCard
+    title="Architecture Overview"
+    href="/development/architecture/"
+    description="How the system is organized."
+  />
+</CardGrid>

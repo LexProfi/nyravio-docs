@@ -1,0 +1,24 @@
+Nyravio Docs
+
+Copyright 2026 Aleksandr Listopad
+
+Developed under the EvaCortex Lab name.
+
+Licensed under the Apache License, Version 2.0.
+
+This project is the official documentation portal for Nyravio.
+It is a separate project from the main Nyravio application.
+
+Nyravio Docs uses the Nyravio brand identity (name, logo, color system,
+and typography) with the authorization of the project owner.
+
+Nyravio Docs includes third-party software:
+
+- Astro (MIT License) — https://astro.build
+- Starlight (MIT License) — https://starlight.astro.build
+- Pagefind (MIT License) — https://pagefind.app
+- Outfit font (OFL 1.1) — https://github.com/nicholasoday/Outfit-Fonts
+- JetBrains Mono font (OFL 1.1) — https://github.com/JetBrains/JetBrainsMono
+
+Contributions may contain additional copyright notices belonging
+to their respective rights holders.

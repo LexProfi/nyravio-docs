@@ -1,0 +1,24 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Explicitly declare text files
+*.md text
+*.mdx text
+*.ts text
+*.js text
+*.json text
+*.css text
+*.yaml text
+*.yml text
+*.html text
+*.svg text
+
+# Declare binary files
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+
+# Lock file — exact merge
+package-lock.json -diff merge=ours

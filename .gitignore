@@ -1,0 +1,45 @@
+# Build
+dist/
+.astro/
+
+# Dependencies
+node_modules/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Secrets
+*.pem
+*.key
+*.crt
+*.p12
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Tests
+test-results/
+playwright-report/
+artifacts/
+
+# Lighthouse
+.lighthouseci/
+
+# Docker
+deploy/*.log
+
+# Internal files (not for public repository)
+CLAUDE.md
+docs-internal/
+
+# Impeccable cache
+.impeccable/

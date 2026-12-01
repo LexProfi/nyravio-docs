@@ -1,0 +1,55 @@
+---
+/**
+ * Custom Head component — extends Starlight's Head with GA4 initialization.
+ * GA4 script loads only when consent is granted (via nyravio:consent event).
+ * When GA4_MEASUREMENT_ID is empty, no analytics code is emitted at all.
+ */
+const { head } = Astro.locals.starlightRoute;
+const ga4Id: string = __GA4_MEASUREMENT_ID__ || "";
+const is404 = Astro.url.pathname.replace(/\/+$/, "").endsWith("/404") || Astro.url.pathname === "/404.html";
+---
+
+{head.map(({ tag: Tag, attrs, content }) => (
+  <Tag {...attrs} set:html={content} />
+))}
+
+{is404 && <meta name="robots" content="noindex, nofollow" />}
+
+{ga4Id && <script is:inline define:vars={{ ga4Id }}>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    window.dataLayer.push(arguments);
+  }
+  window.gtag = gtag;
+  gtag("js", new Date());
+  gtag("consent", "default", {
+    analytics_storage: "denied",
+    ad_storage: "denied",
+    ad_user_data: "denied",
+    ad_personalization: "denied",
+  });
+  gtag("config", ga4Id, { send_page_view: false });
+
+  function loadGtag() {
+    if (window.__nyravio_gtag_loaded) return;
+    window.__nyravio_gtag_loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager" + ".com/gtag/js?id=" + ga4Id;
+    document.head.appendChild(s);
+    gtag("consent", "update", { analytics_storage: "granted" });
+    gtag("event", "page_view");
+  }
+
+  if (localStorage.getItem("nyravio-consent") === "accepted") {
+    loadGtag();
+  }
+
+  window.addEventListener("nyravio:consent", function (e) {
+    if (e.detail && e.detail.accepted) {
+      loadGtag();
+    } else {
+      gtag("consent", "update", { analytics_storage: "denied" });
+    }
+  });
+</script>}

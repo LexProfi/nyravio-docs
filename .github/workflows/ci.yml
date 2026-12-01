@@ -1,0 +1,123 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Format check
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Link check
+        run: npm run check:links
+
+      - name: Secret scan
+        run: npm run check:secrets
+
+      - name: External request check
+        run: npm run check:no-external
+
+      - name: SEO check
+        run: npm run check:seo
+
+      - name: E2E tests
+        run: npm run test:e2e
+
+      - name: Accessibility tests
+        run: npm run test:a11y
+
+  docker:
+    name: Docker Build
+    runs-on: ubuntu-latest
+    needs: verify
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Build image
+        run: docker build -f deploy/Dockerfile -t nyravio-docs:${{ github.sha }} .
+
+      - name: Start container
+        run: |
+          docker run -d --name nyravio-docs-test \
+            -p 127.0.0.1:3000:3000 \
+            --read-only --tmpfs /data --tmpfs /config \
+            nyravio-docs:${{ github.sha }}
+          sleep 3
+
+      - name: Health check
+        run: |
+          curl -sf http://localhost:3000/ > /dev/null
+          echo "Health check passed"
+
+      - name: Verify security headers
+        run: |
+          HEADERS=$(curl -sI http://localhost:3000/)
+          echo "$HEADERS" | grep -qi "x-content-type-options"
+          echo "$HEADERS" | grep -qi "x-frame-options"
+          echo "$HEADERS" | grep -qi "content-security-policy"
+          echo "Security headers verified"
+
+      - name: Verify non-root execution
+        run: |
+          UID=$(docker exec nyravio-docs-test id -u)
+          [ "$UID" = "1001" ] && echo "Non-root verified (uid=$UID)"
+
+      - name: Verify 404 page
+        run: |
+          STATUS=$(curl -so /dev/null -w "%{http_code}" http://localhost:3000/nonexistent)
+          [ "$STATUS" = "404" ] && echo "404 page works"
+
+      - name: Verify compression
+        run: |
+          curl -sI -H 'Accept-Encoding: gzip' http://localhost:3000/ | grep -qi "content-encoding"
+          echo "Compression verified"
+
+      - name: Verify Pagefind
+        run: |
+          curl -sf http://localhost:3000/pagefind/pagefind.js > /dev/null
+          echo "Pagefind search index accessible"
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f nyravio-docs-test 2>/dev/null || true

@@ -1,0 +1,94 @@
+---
+/**
+ * Custom Footer — extends Starlight's Footer with site-wide legal links
+ * and Cookie Settings button.
+ */
+import StarlightFooter from "@astrojs/starlight/components/Footer.astro";
+---
+
+<StarlightFooter {...Astro.props}><slot /></StarlightFooter>
+
+<div class="site-footer">
+  <div class="site-footer-inner">
+    <div class="site-footer-links">
+      <a href="https://nyravio.com/privacy" target="_blank" rel="noopener">Privacy Policy</a>
+      <span class="site-footer-sep" aria-hidden="true">·</span>
+      <button class="site-footer-consent" data-consent-manage>Cookie Settings</button>
+    </div>
+    <p class="site-footer-copy">
+      Nyravio is developed by EvaCortex Lab and released under the Apache License 2.0.
+    </p>
+  </div>
+</div>
+
+<style>
+  .site-footer {
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--sl-color-hairline-shade);
+  }
+  .site-footer-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    text-align: center;
+  }
+  .site-footer-links {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .site-footer-links a,
+  .site-footer-consent {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+    text-decoration: none;
+    transition: color 150ms cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+  .site-footer-links a:hover,
+  .site-footer-consent:hover {
+    color: var(--sl-color-white);
+  }
+  .site-footer-consent {
+    all: unset;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+    cursor: pointer;
+    transition: color 150ms cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+  .site-footer-consent:focus-visible {
+    outline: 2px solid var(--sl-color-blue);
+    outline-offset: 2px;
+  }
+  .site-footer-sep {
+    color: var(--sl-color-gray-4);
+  }
+  .site-footer-copy {
+    margin: 0;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>
+
+<script>
+  const manageBtn = document.querySelector("[data-consent-manage]");
+  if (manageBtn) {
+    manageBtn.addEventListener("click", () => {
+      localStorage.removeItem("nyravio-consent");
+      // Remove GA4 cookies on withdrawal
+      document.cookie.split(";").forEach((c) => {
+        const name = c.split("=")[0].trim();
+        if (name.startsWith("_ga")) {
+          document.cookie =
+            name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain=." + location.hostname;
+          document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
+        }
+      });
+      const banner = document.querySelector("[data-consent]");
+      if (banner) banner.removeAttribute("hidden");
+    });
+  }
+</script>

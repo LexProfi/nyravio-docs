@@ -1,0 +1,39 @@
+# Nyravio Documentation
+
+> Nyravio is an open-source, self-hosted AI workspace. It brings AI models, conversations, projects, knowledge, memory, tools, and artifacts together.
+
+## Documentation Index
+
+- [Introduction](https://docs.nyravio.com/getting-started/): Overview of Nyravio and its capabilities
+- [System Requirements](https://docs.nyravio.com/getting-started/system-requirements/): Hardware and software prerequisites
+- [Quick Start](https://docs.nyravio.com/getting-started/quick-start/): Get running in minutes
+- [First-Time Setup](https://docs.nyravio.com/getting-started/first-time-setup/): Initial configuration
+- [Docker Installation](https://docs.nyravio.com/installation/docker/): Docker deployment guide
+- [Build from Source](https://docs.nyravio.com/installation/build-from-source/): Source build instructions
+- [Production Deployment](https://docs.nyravio.com/installation/production-deployment/): Production hardening
+- [Reverse Proxy & HTTPS](https://docs.nyravio.com/installation/reverse-proxy/): TLS configuration
+- [Environment Variables](https://docs.nyravio.com/configuration/environment-variables/): Complete configuration reference
+- [Model Providers](https://docs.nyravio.com/configuration/model-providers/): AI provider setup
+- [Local Models](https://docs.nyravio.com/configuration/local-models/): Ollama integration
+- [Database](https://docs.nyravio.com/configuration/database/): PostgreSQL configuration
+- [Document Processing](https://docs.nyravio.com/configuration/document-processing/): Knowledge base setup
+- [Security](https://docs.nyravio.com/administration/security/): Authentication and access controls
+- [Updates](https://docs.nyravio.com/administration/updates/): Upgrade procedures
+- [Backup](https://docs.nyravio.com/administration/backup/): Data backup procedures
+- [Recovery](https://docs.nyravio.com/administration/recovery/): Restore from backup
+- [Architecture](https://docs.nyravio.com/development/architecture/): System design overview
+- [Local Development](https://docs.nyravio.com/development/local-development/): Development setup
+- [Contributing](https://docs.nyravio.com/development/contributing/): Contribution guidelines
+- [Configuration Reference](https://docs.nyravio.com/reference/configuration/): Quick reference tables
+- [Troubleshooting](https://docs.nyravio.com/reference/troubleshooting/): Common issues and solutions
+
+## Key Facts
+
+- License: Apache 2.0
+- Backend: Java 21, Spring Boot 4.1
+- Frontend: Svelte 5, SvelteKit 3, TypeScript
+- Database: PostgreSQL 16 with pgvector
+- Deployment: Docker, Docker Compose
+- AI Providers: OpenAI, Anthropic, Google, Ollama
+- Website: https://nyravio.com
+- Repository: https://github.com/LexProfi/Nyravio

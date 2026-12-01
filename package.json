@@ -1,0 +1,45 @@
+{
+  "name": "nyravio-docs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "lint:fix": "eslint --fix .",
+    "typecheck": "astro check && tsc --noEmit",
+    "test:e2e": "playwright test",
+    "test:a11y": "playwright test --project=a11y",
+    "check:links": "node scripts/check-links.js",
+    "check:secrets": "node scripts/check-secrets.js",
+    "check:no-external": "node scripts/check-no-external-requests.js",
+    "check:deps": "npm audit --omit=dev --audit-level=high || echo 'Audit found issues (review above)'",
+    "check:seo": "node scripts/check-seo.js",
+    "check:lighthouse": "lhci autorun",
+    "verify": "node scripts/verify.js"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/starlight": "^0.43.2",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/outfit": "^5.3.0",
+    "astro": "^7.4.13",
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.28.0",
+    "@lhci/cli": "^0.16.0",
+    "@playwright/test": "^1.52.0",
+    "axe-playwright": "^2.2.0",
+    "eslint": "^9.28.0",
+    "prettier": "^3.5.0",
+    "prettier-plugin-astro": "^0.14.0",
+    "serve": "^14.2.8",
+    "typescript-eslint": "^8.33.0"
+  }
+}

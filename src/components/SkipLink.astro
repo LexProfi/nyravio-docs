@@ -1,0 +1,12 @@
+---
+/**
+ * Custom SkipLink — extends Starlight's SkipLink with ConsentBanner
+ * rendered at the <body> level, outside Starlight's stacking contexts.
+ * This ensures the fixed-position consent banner paints above all page elements.
+ */
+import Default from "@astrojs/starlight/components/SkipLink.astro";
+import ConsentBanner from "./ConsentBanner.astro";
+---
+
+<Default {...Astro.props}><slot /></Default>
+<ConsentBanner />

@@ -1,0 +1,33 @@
+---
+/**
+ * Custom SiteTitle component that links to the docs homepage.
+ * Overrides the default Starlight SiteTitle to ensure consistent branding.
+ */
+---
+
+<a href="/" class="site-title sl-flex">
+  <img src="/favicon.svg" alt="" width="24" height="24" class="site-title-icon" />
+  <span>Nyravio Docs</span>
+</a>
+
+<style>
+  .site-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    font-size: var(--sl-text-h4);
+    color: var(--sl-color-white);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .site-title:hover {
+    opacity: 0.85;
+  }
+
+  .site-title-icon {
+    width: 1.5em;
+    height: 1.5em;
+  }
+</style>

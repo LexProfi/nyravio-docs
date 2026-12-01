@@ -1,0 +1,8 @@
+dist/
+node_modules/
+.astro/
+*.md
+package-lock.json
+# GA4 inline script uses `arguments` keyword — valid JS but Prettier's
+# Astro parser rejects it in module context.
+src/components/Head.astro
