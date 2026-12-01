@@ -46,7 +46,7 @@ COPY --from=build /build/deploy/Caddyfile /etc/caddy/Caddyfile
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 --start-period=5s \
-  CMD wget --no-verbose --tries=1 --spider http://localhost:3000/ || exit 1
+  CMD wget --no-verbose --tries=1 --spider http://localhost:3000/getting-started/ || exit 1
 
 # Switch to non-root user
 USER nyravio
