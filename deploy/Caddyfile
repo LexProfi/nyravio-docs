@@ -6,6 +6,9 @@
 :{$PORT:3000} {
 	root * /srv
 
+	# Root redirect — no index page, docs start at /getting-started/
+	redir / /getting-started/ 308
+
 	# Compression
 	encode gzip
 

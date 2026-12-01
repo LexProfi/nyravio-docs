@@ -30,6 +30,9 @@ let issues = 0;
 for (const file of findHtmlFiles(distDir)) {
   const html = readFileSync(file, "utf-8");
   const relFile = file.slice(distDir.length);
+  // Skip root redirect page — it only has a meta refresh
+  if (relFile === "/index.html") continue;
+
   const is404 = relFile === "/404.html" || relFile.endsWith("/404/index.html");
 
   // 404 page: must have noindex
