@@ -59,8 +59,8 @@ No stable releases have been published yet. The instructions below describe the 
 
 ```bash
 # Download compose.yaml and setup script
-curl -sSfLO https://raw.githubusercontent.com/LexProfi/nyravio/main/compose.yaml
-curl -sSfLO https://raw.githubusercontent.com/LexProfi/nyravio/main/setup.sh
+curl -sSfLO https://raw.githubusercontent.com/LexProfi/Nyravio/main/compose.yaml
+curl -sSfLO https://raw.githubusercontent.com/LexProfi/Nyravio/main/setup.sh
 bash setup.sh
 
 # Start with a specific published version
@@ -98,7 +98,7 @@ The default `compose.yaml` runs three services:
                        │          │
               ┌────────▼──┐  ┌────▼──────┐
               │    db     │  │   tika    │
-              │ PostgreSQL│  │  Apache   │
+              │ PostgreSQL│  │   Tika    │
               │   :5432   │  │   :9998   │
               └───────────┘  └───────────┘
 ```
