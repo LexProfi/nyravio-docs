@@ -15,7 +15,7 @@ db:
   environment:
     POSTGRES_DB: ${POSTGRES_DB:-nyravio}
     POSTGRES_USER: ${POSTGRES_USER:-nyravio}
-    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
   volumes:
     - pgdata:/var/lib/postgresql/data
 ```
@@ -90,6 +90,8 @@ The default connection pool settings (HikariCP):
 | Minimum idle | 10 |
 | Connection timeout | 30,000 ms |
 | Max lifetime | 1,800,000 ms (30 min) |
+| Keepalive time | 300,000 ms (5 min) |
+| Leak detection threshold | 60,000 ms (60 s) |
 
 These defaults are suitable for most deployments.
 

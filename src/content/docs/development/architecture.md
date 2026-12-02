@@ -17,7 +17,7 @@ Nyravio separates the user-facing workspace from provider-specific model, retrie
 | Vector search | pgvector |
 | Document processing | Apache Tika 3.1 |
 | Streaming | Server-Sent Events (SSE) |
-| Models | OpenAI-compatible, Anthropic, Google, Ollama |
+| Models | OpenAI-compatible, Anthropic, Google, Local (Ollama) |
 | Tools | Model Context Protocol (MCP) |
 | Observability | Spring Boot Actuator, Micrometer, Prometheus |
 | Deployment | Docker, Docker Compose |

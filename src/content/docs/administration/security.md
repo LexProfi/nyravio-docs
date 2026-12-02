@@ -10,15 +10,18 @@ Nyravio implements multiple layers of security for authentication, authorization
 ### Local authentication
 
 - **Bcrypt** password hashing (strength: 12 rounds)
+- **Password history** — last 5 passwords cannot be reused
 - **Account lockout** after 5 failed attempts (15–60 minute lockout period)
 - **JWT tokens** with rotation:
   - Access token: 15 minutes
   - Refresh token: 7 days
+- **Secure cookies** enabled by default
 - **Session FIFO eviction** when maximum sessions are exceeded
 
 ### Multi-factor authentication (MFA)
 
 - **TOTP** (Time-based One-Time Passwords) — compatible with standard authenticator apps
+- **Pending MFA token** valid for 5 minutes (300 seconds)
 - **Recovery codes** for account access when TOTP device is unavailable
 - **Trusted devices** with 30-day TTL
 

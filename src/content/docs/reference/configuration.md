@@ -72,16 +72,21 @@ Apache Tika document processing service.
 | Connection pool | HikariCP (max 30, min idle 10) |
 | Connection timeout | 30,000 ms |
 | Max lifetime | 1,800,000 ms |
+| Keepalive time | 300,000 ms (5 min) |
+| Leak detection threshold | 60,000 ms |
 
 ## Authentication settings
 
 | Setting | Value |
 |---|---|
 | Password hashing | Bcrypt (strength 12) |
+| Password history | Last 5 (no reuse) |
 | Access token TTL | 900 seconds (15 min) |
 | Refresh token TTL | 604,800 seconds (7 days) |
 | Account lockout threshold | 5 failed attempts |
 | Lockout duration | 15–60 minutes |
+| MFA pending token TTL | 300 seconds (5 min) |
+| Secure cookies | Enabled |
 | Password reset rate limit | 3 per hour |
 | Trusted device TTL | 30 days |
 | SSO state TTL | 600 seconds |
