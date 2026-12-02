@@ -1,6 +1,7 @@
 # Build
 dist/
 .astro/
+src/content/_sitemap-lastmod.json
 
 # Dependencies
 node_modules/
