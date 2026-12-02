@@ -78,10 +78,10 @@ npm run dev
 
 ## Build configuration
 
-The Dockerfile accepts a `releaseVersion` build argument:
+The Dockerfile accepts a `NYRAVIO_VERSION` build argument:
 
 ```bash
-docker compose build --build-arg releaseVersion=1.0.0
+docker compose build --build-arg NYRAVIO_VERSION=1.0.0
 ```
 
 If omitted, the version defaults to `0.0.1-SNAPSHOT`.
