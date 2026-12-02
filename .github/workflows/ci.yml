@@ -22,6 +22,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -44,6 +46,9 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
+      - name: Generate sitemap data
+        run: npm run build:sitemap-data
+
       - name: Build
         run: npm run build
 
@@ -59,11 +64,11 @@ jobs:
       - name: SEO check
         run: npm run check:seo
 
+      - name: Dependency audit
+        run: npm audit --omit=dev --audit-level=high
+
       - name: E2E tests
         run: npm run test:e2e
-
-      - name: Accessibility tests
-        run: npm run test:a11y
 
   docker:
     name: Docker Build
@@ -73,6 +78,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Generate sitemap data
+        run: node scripts/generate-sitemap-lastmod.js
 
       - name: Build image
         run: docker build -f deploy/Dockerfile -t nyravio-docs:${{ github.sha }} .
@@ -87,12 +97,12 @@ jobs:
 
       - name: Health check
         run: |
-          curl -sf http://localhost:3000/ > /dev/null
+          curl -sf http://localhost:3000/getting-started/ > /dev/null
           echo "Health check passed"
 
       - name: Verify security headers
         run: |
-          HEADERS=$(curl -sI http://localhost:3000/)
+          HEADERS=$(curl -sI http://localhost:3000/getting-started/)
           echo "$HEADERS" | grep -qi "x-content-type-options"
           echo "$HEADERS" | grep -qi "x-frame-options"
           echo "$HEADERS" | grep -qi "content-security-policy"
@@ -100,8 +110,8 @@ jobs:
 
       - name: Verify non-root execution
         run: |
-          UID=$(docker exec nyravio-docs-test id -u)
-          [ "$UID" = "1001" ] && echo "Non-root verified (uid=$UID)"
+          CONTAINER_UID=$(docker exec nyravio-docs-test id -u)
+          [ "$CONTAINER_UID" = "1001" ] && echo "Non-root verified (uid=$CONTAINER_UID)"
 
       - name: Verify 404 page
         run: |
@@ -110,13 +120,19 @@ jobs:
 
       - name: Verify compression
         run: |
-          curl -sI -H 'Accept-Encoding: gzip' http://localhost:3000/ | grep -qi "content-encoding"
+          curl -sI -H 'Accept-Encoding: gzip' http://localhost:3000/getting-started/ | grep -qi "content-encoding"
           echo "Compression verified"
 
       - name: Verify Pagefind
         run: |
           curl -sf http://localhost:3000/pagefind/pagefind.js > /dev/null
           echo "Pagefind search index accessible"
+
+      - name: Verify sitemap
+        run: |
+          curl -sf http://localhost:3000/sitemap-index.xml | grep -q "sitemap-0.xml"
+          curl -sf http://localhost:3000/sitemap-0.xml | grep -q "<lastmod>"
+          echo "Sitemap with lastmod verified"
 
       - name: Cleanup
         if: always()

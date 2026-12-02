@@ -9,7 +9,7 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   webServer: {
-    command: "npx serve dist -l 4322 -s",
+    command: "npx serve dist -l 4322",
     port: 4322,
     reuseExistingServer: true,
     timeout: 30_000,

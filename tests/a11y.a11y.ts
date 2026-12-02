@@ -22,7 +22,7 @@ const knownStarlightIssues = new Set([
 for (const { name, path } of pages) {
   test(`${name} page has no a11y violations`, async ({ page }) => {
     await page.goto(path);
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("domcontentloaded");
     await injectAxe(page);
 
     const violations = await getViolations(page);

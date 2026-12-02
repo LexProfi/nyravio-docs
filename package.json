@@ -17,7 +17,8 @@
     "check:links": "node scripts/check-links.js",
     "check:secrets": "node scripts/check-secrets.js",
     "check:no-external": "node scripts/check-no-external-requests.js",
-    "check:deps": "npm audit --omit=dev --audit-level=high || echo 'Audit found issues (review above)'",
+    "check:deps": "npm audit --omit=dev --audit-level=high",
+    "build:sitemap-data": "node scripts/generate-sitemap-lastmod.js",
     "check:seo": "node scripts/check-seo.js",
     "check:lighthouse": "lhci autorun",
     "verify": "node scripts/verify.js"
