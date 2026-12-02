@@ -74,7 +74,7 @@ Access-controlled corpus ingestion and retrieval. Open integrations work indepen
 
 ### Tool gateway
 
-Per-user and per-tenant policy enforcement, approval, rate limits, audit, and sandboxing of untrusted operations. Supports MCP 2025-03-26 with Streamable HTTP and OAuth 2.1.
+Per-user and per-tenant policy enforcement, approval, rate limits, audit, and sandboxing of untrusted operations. Supports MCP 2026-07-28 (modern stateless) with legacy fallback to 2025-11-25, 2025-06-18, and 2025-03-26. Streamable HTTP transport and OAuth 2.1.
 
 ### Optional services
 

@@ -7,7 +7,7 @@ Nyravio's application server handles HTTP on port 8080. For production deploymen
 
 ## General requirements
 
-Any reverse proxy that supports HTTP upstream, TLS termination, and WebSocket/SSE passthrough will work. Nyravio uses Server-Sent Events (SSE) for streaming — your proxy must support long-lived HTTP connections.
+Any reverse proxy that supports HTTP upstream, TLS termination, and SSE passthrough will work. Nyravio uses Server-Sent Events (SSE) for streaming — your proxy must support long-lived HTTP connections.
 
 Key proxy configuration requirements:
 
