@@ -23,7 +23,7 @@ test.describe("Smoke tests", () => {
 
   test("theme toggle works", async ({ page }) => {
     await page.goto("/getting-started/");
-    const themeToggle = page.locator("starlight-theme-select button");
+    const themeToggle = page.locator("starlight-theme-select button").first();
     if (await themeToggle.isVisible()) {
       await themeToggle.click();
       // Theme attribute should change

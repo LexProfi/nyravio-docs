@@ -110,6 +110,7 @@ export default defineConfig({
         Head: "./src/components/Head.astro",
         Footer: "./src/components/Footer.astro",
         SkipLink: "./src/components/SkipLink.astro",
+        ThemeSelect: "./src/components/ThemeSelect.astro",
       },
       sidebar: [
         {

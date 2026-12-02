@@ -141,6 +141,20 @@
   outline-offset: 2px;
 }
 
+/* ── Tap highlight: remove default WebKit blue/gray flash ── */
+a,
+button,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ── Hover: suppress Starlight label:hover on touch-only devices ── */
+@media (hover: none) {
+  starlight-lang-select label:hover {
+    color: inherit;
+  }
+}
+
 /* ── Smooth transitions for theme switching ── */
 :root {
   color-scheme: light dark;
