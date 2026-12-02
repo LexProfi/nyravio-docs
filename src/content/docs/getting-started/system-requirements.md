@@ -42,8 +42,8 @@ Nyravio requires at least one AI model provider to function. Supported providers
 
 - **OpenAI** — GPT models and OpenAI-compatible APIs
 - **Anthropic** — Claude models
-- **Google** — Gemini models
-- **Ollama** — local models on your infrastructure
+- **Google AI** — Gemini models
+- **Local (Ollama)** — local models on your infrastructure
 
 Provider connections are configured after installation through the application interface at **Settings > Providers**.
 

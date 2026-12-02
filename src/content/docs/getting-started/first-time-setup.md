@@ -41,8 +41,8 @@ Nyravio supports four provider types:
 |---|---|
 | **OpenAI** | OpenAI API and OpenAI-compatible services |
 | **Anthropic** | Claude models |
-| **Google** | Gemini models |
-| **Ollama** | Local models running on your infrastructure |
+| **Google AI** | Gemini models |
+| **Local (Ollama)** | Self-hosted and local models |
 
 For each provider, you will need:
 

@@ -28,14 +28,14 @@ Connects to Anthropic's Claude models.
 - **API key**: Your Anthropic API key
 - **Models**: Claude 4 (Opus, Sonnet), Claude 3.5, and other Claude models
 
-### Google
+### Google AI
 
 Connects to Google's Gemini models.
 
 - **API key**: Your Google AI API key
 - **Models**: Gemini 2.5, Gemini 2.0, and other Gemini models
 
-### Ollama
+### Local (Ollama)
 
 Connects to locally running models via Ollama.
 
