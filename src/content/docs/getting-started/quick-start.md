@@ -43,7 +43,7 @@ docker compose up -d --build
 
 Docker Compose builds the application and starts three services:
 
-- **nyravio** — the main application (port 8080)
+- **nyravio** — the main application: API + web UI (port 8080)
 - **db** — PostgreSQL 16 with pgvector
 - **tika** — Apache Tika for document processing
 

@@ -29,9 +29,11 @@ docker compose up -d --build
 
 The multi-stage Dockerfile:
 
-1. **Frontend build** — Node 22 Alpine, `npm ci`, `npm run build`
-2. **Backend build** — Eclipse Temurin JDK 21 Alpine, Gradle build with frontend assets
-3. **Runtime** — Eclipse Temurin JRE 21 Alpine, non-root user, health checks
+1. **Frontend build** — Node 22 Alpine, `npm ci`, `npm run build` (SvelteKit SPA via adapter-static)
+2. **Backend build** — Eclipse Temurin JDK 21 Alpine, Gradle bootJar (backend only)
+3. **Runtime** — Eclipse Temurin JRE 21 Alpine, copies artifacts from both build stages, non-root user, health checks
+
+The two build stages run independently. The runtime stage merges the backend JAR and the pre-built SPA into a single container that serves both on port 8080.
 
 ## Local development
 

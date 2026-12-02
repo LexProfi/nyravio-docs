@@ -92,7 +92,7 @@ The default `compose.yaml` runs three services:
 ```text
                   ┌─────────────────────┐
                   │      nyravio        │
-                  │   (Java / Spring)   │
+                  │  API + SPA frontend │
                   │      :8080          │
                   └────┬──────────┬─────┘
                        │          │
@@ -102,6 +102,8 @@ The default `compose.yaml` runs three services:
               │   :5432   │  │   :9998   │
               └───────────┘  └───────────┘
 ```
+
+The `nyravio` container bundles both the Spring Boot backend and the pre-built SvelteKit SPA in a single image. The backend serves the frontend as static files — no separate web server or frontend container is needed.
 
 - **nyravio** depends on `db` (healthy) and `tika` (healthy) before starting.
 - **db** uses a named volume (`pgdata`) for data persistence.
