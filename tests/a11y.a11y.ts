@@ -2,6 +2,11 @@ import { test, expect } from "@playwright/test";
 import { injectAxe, getViolations } from "axe-playwright";
 
 const pages = [
+  { name: "Connect Ollama", path: "/configuration/local-models/" },
+  { name: "Cloud Models", path: "/configuration/cloud-models/" },
+  { name: "Monitoring & Operations", path: "/administration/monitoring/" },
+  { name: "Deployment Architecture", path: "/installation/deployment-architecture/" },
+  { name: "Enterprise Evaluation", path: "/getting-started/enterprise-evaluation/" },
   { name: "Conversations", path: "/user-guide/conversations/" },
   { name: "Knowledge & Collections", path: "/user-guide/knowledge/" },
   { name: "Projects & Access", path: "/user-guide/projects/" },

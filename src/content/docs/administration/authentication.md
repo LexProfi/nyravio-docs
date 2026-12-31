@@ -1,7 +1,9 @@
 ---
 title: Authentication
-description: Set up two-factor authentication, recover account access and configure identity providers.
+description: Test OIDC and SAML federation, enroll a second factor and plan account recovery.
 ---
+
+For corporate sign-in, start with [federation](#configure-federation) and verify [group permissions](/administration/access/) separately. For accounts using a local password, plan enrollment and recovery before inviting users.
 
 ## Enable two-factor authentication
 

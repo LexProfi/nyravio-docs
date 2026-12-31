@@ -1,21 +1,24 @@
 ---
 title: Introduction
-description: Nyravio is an open-source, self-hosted AI workspace that brings models, conversations, projects, knowledge, memory, tools, and artifacts together.
+description: Evaluate and run an open-source AI workspace on Java 21, Spring Boot and PostgreSQL with local or cloud models.
 ---
 
 import { LinkCard, CardGrid } from "@astrojs/starlight/components";
 
-**Nyravio** is an open-source, self-hosted AI workspace.
+**Nyravio is an open-source, self-hosted AI workspace built with Java 21, Spring Boot and PostgreSQL.** Teams can use their existing JVM monitoring, database administration and identity infrastructure to operate the workspace.
 
-It brings AI models, conversations, projects, knowledge, memory, tools, and the results of your work together in one place. Work with cloud and local models, use your own data, connect external tools, and create fully featured artifacts — from documents and source code to diagrams and interactive components.
+The standard deployment runs three services. The Spring Boot application serves the compiled interface and API. PostgreSQL stores application data and supports vector search through pgvector. Apache Tika extracts text from files. Node.js builds the interface. You do not need a separate Node.js or Python application server.
 
-Nyravio is licensed under [Apache License 2.0](https://github.com/LexProfi/Nyravio/blob/main/LICENSE) and designed to run on your own infrastructure.
+Connect [Ollama](/configuration/local-models/) or a [cloud model](/configuration/cloud-models/) to start a conversation. Projects and files stay on your infrastructure when you switch models. A configured provider can receive history and relevant passages. Review [network boundaries](/installation/deployment-architecture/#network-boundaries) before using internal data.
+
+Nyravio is licensed under [Apache License 2.0](https://github.com/LexProfi/Nyravio/blob/main/LICENSE).
 
 ## Choose a starting point
 
+- **Evaluating a deployment?** Review the [deployment architecture](/installation/deployment-architecture/) and run an [enterprise pilot](/getting-started/enterprise-evaluation/).
+- **Installing Nyravio?** Follow [Quick Start](/getting-started/quick-start/) and [First-Time Setup](/getting-started/first-time-setup/).
+- **Operating a workspace?** Configure [sign-in](/administration/authentication/), [permissions](/administration/access/) and [monitoring](/administration/monitoring/).
 - **Using an existing workspace?** Start a [conversation](/user-guide/conversations/), [search documents](/user-guide/knowledge/) or [work in Canvas](/user-guide/canvas/).
-- **Installing Nyravio?** Follow [Quick Start](/getting-started/quick-start/) and [connect a model](/configuration/model-providers/).
-- **Managing a team?** Review [account access](/administration/access/), [project permissions](/user-guide/projects/) and [public links](/user-guide/sharing/).
 
 ## Key capabilities
 
@@ -52,7 +55,7 @@ Nyravio is licensed under [Apache License 2.0](https://github.com/LexProfi/Nyrav
   <LinkCard
     title="Quick Start"
     href="/getting-started/quick-start/"
-    description="Get Nyravio running in minutes."
+    description="Build the stack and verify readiness."
   />
   <LinkCard
     title="Docker Installation"

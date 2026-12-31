@@ -1,9 +1,17 @@
 ---
 title: Production Deployment
-description: Deploy Nyravio in a production environment with HTTPS, security hardening, and operational readiness.
+description: Review tenant isolation requirements, single-tenant constraints, Spring profiles and operational readiness before rollout.
 ---
 
-This guide covers deploying Nyravio for production use, beyond the basic Docker installation.
+## Deployment mode
+
+:::caution
+Standard Compose starts in single-tenant mode. The application rejects this mode when the Spring profile `prod` or `production` is active. The [startup check](https://github.com/LexProfi/Nyravio/blob/main/backend/src/main/java/ai/evacortex/nyravio/startup/StartupReporter.java) identifies this mode as intended for development. A successful Quick Start alone does not establish production readiness.
+:::
+
+Confirm that the chosen release supports your required deployment mode before proceeding. Groups and project permissions govern access within a workspace. They do not establish separate organizational environments. If independent tenant isolation is required, pause rollout until that deployment has been validated. Use [Enterprise Evaluation](/getting-started/enterprise-evaluation/) to record the decision.
+
+The following checklist covers operational preparation for a validated configuration.
 
 ## Deployment checklist
 
@@ -76,19 +84,7 @@ The default `restart: unless-stopped` is appropriate for most deployments. It en
 
 ## Health endpoints
 
-Nyravio exposes two health endpoints:
-
-| Endpoint | Purpose |
-|---|---|
-| `/health/live` | Liveness probe — application process is running |
-| `/health/ready` | Readiness probe — application is ready to serve requests (includes database connectivity) |
-
-Use these in your monitoring and orchestration configuration.
-
-```bash
-# Quick health check
-curl -sf http://localhost:8080/health/ready && echo "OK" || echo "NOT READY"
-```
+Use [Monitoring & Operations](/administration/monitoring/) to distinguish process health from readiness and verify database connectivity.
 
 ## Database
 
@@ -107,12 +103,7 @@ Set up automated backups before accepting user data. See [Backup](/administratio
 
 ### Monitoring
 
-Monitor the `/health/ready` endpoint. Configure alerts for:
-
-- Application readiness failures
-- Container restart events
-- Disk space on database and uploads volumes
-- Memory and CPU usage
+Assign an operator to [verify metric collection](/administration/monitoring/#collect-prometheus-metrics) and review alerts after maintenance.
 
 ### Updates
 

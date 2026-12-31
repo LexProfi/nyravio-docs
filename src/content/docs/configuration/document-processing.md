@@ -1,6 +1,6 @@
 ---
 title: Document Processing
-description: Configure document ingestion and content extraction in Nyravio.
+description: Configure Apache Tika extraction and separate embedding endpoints for semantic search.
 ---
 
 ## Extraction service

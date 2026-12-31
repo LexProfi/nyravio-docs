@@ -1,9 +1,9 @@
 ---
 title: Quick Start
-description: Get Nyravio running from source in minutes using Docker.
+description: Launch the three-service Docker Compose stack from source and verify application readiness.
 ---
 
-This guide walks you through building and running Nyravio from source. For production deployments with prebuilt images, see [Docker Installation](/installation/docker/).
+Use this single-host setup for an evaluation. Review [deployment modes](/installation/production-deployment/#deployment-mode) before planning a rollout. For a published application image, see [Docker Installation](/installation/docker/).
 
 ## Prerequisites
 
@@ -45,7 +45,7 @@ Docker Compose builds the application and starts three services:
 - **db** — PostgreSQL 16 with pgvector
 - **tika** — Apache Tika for document processing
 
-The first build takes several minutes. Subsequent starts are faster.
+The first build downloads dependencies. Build time depends on network access and available resources.
 
 ### 4. Open the application
 

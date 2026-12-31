@@ -5,6 +5,8 @@ description: Set Docker Compose variables for application startup, storage, cred
 
 The default Docker Compose deployment reads these settings from `.env` in the repository root. Run `bash setup.sh` on a new installation. A variable reaches the container only when Compose passes it through. Recreate affected services after changing settings.
 
+Use [Database](/configuration/database/) for Spring Boot datasource settings. Check [deployment mode](/installation/production-deployment/#deployment-mode) before applying your organization's standard Spring profiles.
+
 ## Secrets
 
 - `NYRAVIO_SIGNING_SECRET` — Required. At least 32 bytes for signing and administrative credential encryption.

@@ -1,6 +1,6 @@
 ---
 title: Backup
-description: Create complete, verifiable backups of your Nyravio deployment.
+description: Preserve PostgreSQL, uploads, keys and image metadata together for a bundled deployment.
 ---
 
 A complete Nyravio backup consists of four artifacts stored together in a dedicated directory:

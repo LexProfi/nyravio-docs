@@ -1,7 +1,9 @@
 ---
 title: Database
-description: PostgreSQL configuration and external database setup for Nyravio.
+description: Use bundled or external PostgreSQL with pgvector and check connection pools and vector dimensions.
 ---
+
+PostgreSQL stores relational data and supports vector search with pgvector. Check extension availability, connection capacity and Flyway permissions with the database administrator. Include the separate uploads volume in your [recovery plan](/administration/recovery/).
 
 ## Bundled database
 
@@ -64,7 +66,7 @@ The default connection pool settings (HikariCP):
 | Keepalive time | 300,000 ms (5 min) |
 | Leak detection threshold | 60,000 ms (60 s) |
 
-These defaults are suitable for most deployments.
+Compare the pool size with the connection capacity reserved for the application and the number of application instances sharing the database.
 
 ## Backup
 
@@ -74,4 +76,4 @@ Database backups are critical. See [Backup](/administration/backup/) for the com
 
 - [Backup](/administration/backup/) — database backup procedures
 - [Recovery](/administration/recovery/) — restore from backup
-- [Environment Variables](/configuration/environment-variables/) — full configuration reference
+- [Environment Variables](/configuration/environment-variables/) — Docker Compose settings
