@@ -19,7 +19,7 @@ When a setup token is configured, every network requires it. The server checks `
 
 ## Get the first answer
 
-Use onboarding or follow [Model Providers](/configuration/model-providers/) to save a connection and register a chat model. The **Admin** tab is available to administrators. Choose [Local Models](/configuration/local-models/) for Ollama.
+Use onboarding or follow [Model Providers](/configuration/model-providers/) to save a connection and register a chat model. The **Admin** tab is available to administrators. Choose [Connect Ollama](/configuration/local-models/) or [Cloud Models](/configuration/cloud-models/) for the exact connection settings.
 
 Start a [conversation](/user-guide/conversations/) and check that the model answers. If the model appears for you but not a colleague, review [visibility and groups](/administration/access/).
 

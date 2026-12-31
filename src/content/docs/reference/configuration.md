@@ -12,6 +12,7 @@ description: Find deployment settings, service ports, health probes and authenti
 | Configure a proxy | [Reverse Proxy & HTTPS](/installation/reverse-proxy/) |
 | Choose PostgreSQL storage or review pool settings | [Database](/configuration/database/) |
 | Change extraction or embedding settings | [Document Processing](/configuration/document-processing/) |
+| Monitor readiness and scrape metrics | [Monitoring & Operations](/administration/monitoring/) |
 | Register a model | [Model Providers](/configuration/model-providers/) |
 | Grant access or configure federation | [Permissions](/administration/access/) and [Authentication](/administration/authentication/) |
 

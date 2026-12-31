@@ -1,6 +1,6 @@
 ---
 title: System Requirements
-description: Hardware, software, and provider requirements for running Nyravio.
+description: Check Docker, CPU, memory and network requirements separately from local inference.
 ---
 
 ## Hardware
@@ -20,6 +20,8 @@ Running local AI models (via Ollama) requires additional CPU, RAM, and GPU resou
 | Docker Engine | ≥ 24.0 |
 | Docker Compose | V2 plugin with `docker compose` |
 | Source checkout | Git, Bash and a secret generator such as OpenSSL |
+
+Docker runs the Node.js frontend build and JDK backend build in separate stages. The host needs neither toolchain for the container workflow. See [Deployment Architecture](/installation/deployment-architecture/) for the runtime services.
 
 The source build downloads packages and build dependencies as well as Docker images. The application Dockerfile fetches x86_64 packages. Check architecture compatibility before building on other platforms. For an isolated network, prepare all three images and arrange access to your inference endpoints in advance.
 

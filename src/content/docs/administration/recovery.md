@@ -1,6 +1,6 @@
 ---
 title: Recovery
-description: Restore Nyravio from a backup with comprehensive preflight verification.
+description: Verify backup integrity, restore the bundled services and check recovered data.
 ---
 
 This procedure restores Nyravio from a backup created with the [Backup](/administration/backup/) procedure. It includes comprehensive preflight verification before making any destructive changes.

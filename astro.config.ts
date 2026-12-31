@@ -60,6 +60,7 @@ export default defineConfig({
         baseUrl: "https://github.com/LexProfi/nyravio-docs/edit/main/",
       },
       head: [
+        { tag: "link", attrs: { rel: "describedby", href: "/llms.txt" } },
         {
           tag: "meta",
           attrs: {
@@ -117,6 +118,7 @@ export default defineConfig({
           label: "Getting Started",
           items: [
             { label: "Introduction", slug: "getting-started" },
+            { label: "Enterprise Evaluation", slug: "getting-started/enterprise-evaluation" },
             {
               label: "System Requirements",
               slug: "getting-started/system-requirements",
@@ -145,6 +147,7 @@ export default defineConfig({
           label: "Installation",
           items: [
             { label: "Docker Installation", slug: "installation/docker" },
+            { label: "Deployment Architecture", slug: "installation/deployment-architecture" },
             {
               label: "Build from Source",
               slug: "installation/build-from-source",
@@ -171,9 +174,10 @@ export default defineConfig({
               slug: "configuration/model-providers",
             },
             {
-              label: "Local Models",
+              label: "Connect Ollama",
               slug: "configuration/local-models",
             },
+            { label: "Cloud Models", slug: "configuration/cloud-models" },
             {
               label: "Database",
               slug: "configuration/database",
@@ -190,6 +194,7 @@ export default defineConfig({
             { label: "Security", slug: "administration/security" },
             { label: "Users, Groups & Permissions", slug: "administration/access" },
             { label: "Authentication", slug: "administration/authentication" },
+            { label: "Monitoring & Operations", slug: "administration/monitoring" },
             { label: "Updates", slug: "administration/updates" },
             { label: "Backup", slug: "administration/backup" },
             { label: "Recovery", slug: "administration/recovery" },

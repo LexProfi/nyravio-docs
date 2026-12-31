@@ -60,7 +60,8 @@ src/
 ├── assets/                Logo and brand assets
 └── content.config.ts      Content collection definitions
 
-public/                    Static files (favicon, robots.txt, llms.txt)
+public/                    Static files (favicon, robots.txt)
+src/pages/llms.txt.ts      Generated guide index. Add each new guide to one section.
 deploy/                    Dockerfile, compose.yaml, Caddyfile
 scripts/                   Quality check scripts
 tests/                     Playwright e2e and a11y tests

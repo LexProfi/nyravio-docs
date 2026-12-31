@@ -1,9 +1,9 @@
 ---
 title: Security
-description: Security architecture, authentication, and access controls in Nyravio.
+description: Review API keys, credential protection, outbound requests and the operator’s responsibilities.
 ---
 
-Nyravio implements multiple layers of security for authentication, authorization, data protection, and secure communication.
+The operator controls HTTPS, network access, backups and deployment secrets. Workspace administrators configure sign-in, permissions and integrations. Review [where requests send data](/installation/deployment-architecture/#network-boundaries) with both teams before connecting internal documents.
 
 ## Authentication
 

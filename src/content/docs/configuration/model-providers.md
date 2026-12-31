@@ -3,6 +3,8 @@ title: Model Providers
 description: Connect a model endpoint, register a chat model and verify access from a user account.
 ---
 
+Choose [Connect Ollama](/configuration/local-models/) for a local server or [Cloud Models](/configuration/cloud-models/) for provider-specific URLs and authentication. A connection defines how Nyravio reaches a service. A model registration controls which model people can select.
+
 ## Connect an endpoint
 
 Sign in as an administrator. Open **Settings → Admin → LLM Providers → Add provider**. Choose the protocol that your endpoint implements.

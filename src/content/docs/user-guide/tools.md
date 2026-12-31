@@ -20,7 +20,7 @@ Administrators configure shared servers under **Settings → Admin → Tool Serv
 
 ## Review an action
 
-Expand **Details** and check the destination and arguments. Opening **Permission duration** only changes the available choice. Use the approval button to authorize the call.
+Expand **Details** and check the destination and arguments. Select **Permission duration**, then use the approval button to authorize the call. Opening the menu alone grants no access.
 
 | Choice | Scope |
 |---|---|

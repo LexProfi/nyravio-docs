@@ -3,7 +3,7 @@ title: Docker Installation
 description: Install and run Nyravio using Docker and Docker Compose with prebuilt images or a source build.
 ---
 
-This guide covers running Nyravio with Docker Compose, including both building from source and using prebuilt images.
+Choose a source build for the current code or a published application image for a specific release. Both use the [same three services](/installation/deployment-architecture/). Provision model inference separately.
 
 ## Build from source
 

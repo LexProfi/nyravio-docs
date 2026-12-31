@@ -1,9 +1,9 @@
 ---
 title: Architecture Overview
-description: Technical architecture of Nyravio — component boundaries, invariants, and technology stack.
+description: Trace a request through Spring Security, model adapters, retrieval, tools and response persistence.
 ---
 
-Nyravio separates the user-facing workspace from provider-specific model, retrieval, and tool integrations.
+The Java 21 application uses Spring Boot for HTTP requests and configuration, Spring Security for access control and Spring Data JPA for persistence. Flyway applies schema migrations. Micrometer supplies metrics to [operations teams](/administration/monitoring/). See [Deployment Architecture](/installation/deployment-architecture/) for runtime dependencies and storage.
 
 ## Technology stack
 

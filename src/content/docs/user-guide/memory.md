@@ -25,6 +25,6 @@ A single import accepts up to 1,000 facts. The server rejects an incompatible fo
 
 Search for the fact and choose **Edit fact** to correct its content. To remove it, choose **Forget fact** and confirm. For several facts, check the selection carefully before using **Forget selected**.
 
-If you lose access to a project, open **Memory → Unavailable project memories**. Only creation dates are shown. **Forget** permanently removes the selected memory without restoring access to the project.
+If you lose access to a project, open **Memory → Unavailable project memories**. Review the total count. **Forget all** permanently removes the entire group after confirmation. Cancel to keep the memories. If records or permissions change, review the new count before confirming. Forgetting does not restore project access.
 
 Review old conversations and published [snapshots](/user-guide/sharing/) separately. Forgetting a fact does not retract text already sent to someone.
