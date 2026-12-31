@@ -1,7 +1,16 @@
 node_modules/
 dist/
 .astro/
-.git/
+# Read-only Git metadata for the sitemap build step. Never send credentials,
+# hooks, the index or reflogs to the builder.
+.git/*
+!.git/HEAD
+!.git/refs/
+!.git/packed-refs
+!.git/objects/
+!.git/shallow
+src/content/_sitemap-lastmod.json
+AGENTS.md
 .vscode/
 .idea/
 *.swp
@@ -26,6 +35,8 @@ deploy/README.md
 tests/
 scripts/
 !scripts/inject-csp-hashes.js
+!scripts/generate-sitemap-lastmod.js
+!scripts/check-sitemap.js
 .lighthouseci/
 .prettierrc
 .prettierignore
