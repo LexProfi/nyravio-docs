@@ -11,13 +11,21 @@ WORKDIR /build
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
 
+# Git is only needed by the builder. Mount the filtered history for this
+# command alone, keeping the checkout out of image layers.
+RUN apt-get update && apt-get install -y --no-install-recommends git \
+    && rm -rf /var/lib/apt/lists/*
+COPY scripts/generate-sitemap-lastmod.js scripts/check-sitemap.js scripts/
+
 # Copy source and build
 COPY astro.config.ts tsconfig.json ./
 COPY src/ src/
 COPY public/ public/
 
 ARG GA4_MEASUREMENT_ID=""
-RUN GA4_MEASUREMENT_ID=$GA4_MEASUREMENT_ID npm run build
+RUN --mount=type=bind,source=.git,target=/build/.git,readonly \
+    GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0=/build \
+    GA4_MEASUREMENT_ID=$GA4_MEASUREMENT_ID npm run build
 
 # Inject inline script CSP hashes into Caddyfile
 COPY deploy/Caddyfile deploy/Caddyfile

@@ -46,8 +46,8 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
-      - name: Generate sitemap data
-        run: npm run build:sitemap-data
+      - name: Test sitemap history and build stability
+        run: npm run test:sitemap
 
       - name: Build
         run: npm run build
@@ -81,19 +81,19 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Generate sitemap data
-        run: node scripts/generate-sitemap-lastmod.js
+      - name: Build and start production stack from clean checkout
+        env:
+          NYRAVIO_DOCS_PORT: "3000"
+        run: docker compose -f deploy/compose.yaml up -d --build --wait docs
 
-      - name: Build image
-        run: docker build -f deploy/Dockerfile -t nyravio-docs:${{ github.sha }} .
+      - name: Setup Node.js for HTTP validation
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+          cache: "npm"
 
-      - name: Start container
-        run: |
-          docker run -d --name nyravio-docs-test \
-            -p 127.0.0.1:3000:3000 \
-            --read-only --tmpfs /data --tmpfs /config \
-            nyravio-docs:${{ github.sha }}
-          sleep 3
+      - name: Install validation dependencies
+        run: npm ci --ignore-scripts
 
       - name: Health check
         run: |
@@ -110,7 +110,7 @@ jobs:
 
       - name: Verify non-root execution
         run: |
-          CONTAINER_UID=$(docker exec nyravio-docs-test id -u)
+          CONTAINER_UID=$(docker compose -f deploy/compose.yaml exec -T docs id -u)
           [ "$CONTAINER_UID" = "1001" ] && echo "Non-root verified (uid=$CONTAINER_UID)"
 
       - name: Verify 404 page
@@ -128,12 +128,9 @@ jobs:
           curl -sf http://localhost:3000/pagefind/pagefind.js > /dev/null
           echo "Pagefind search index accessible"
 
-      - name: Verify sitemap
-        run: |
-          curl -sf http://localhost:3000/sitemap-index.xml | grep -q "sitemap-0.xml"
-          curl -sf http://localhost:3000/sitemap-0.xml | grep -q "<lastmod>"
-          echo "Sitemap with lastmod verified"
+      - name: Verify every URL and Git date served by Caddy
+        run: npm run check:sitemap -- http://127.0.0.1:3000
 
       - name: Cleanup
         if: always()
-        run: docker rm -f nyravio-docs-test 2>/dev/null || true
+        run: docker compose -f deploy/compose.yaml down

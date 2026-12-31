@@ -11,7 +11,7 @@ const steps = [
   { name: "Format check", cmd: "npm run format:check" },
   { name: "Lint", cmd: "npm run lint" },
   { name: "Type check", cmd: "npm run typecheck" },
-  { name: "Sitemap data", cmd: "npm run build:sitemap-data" },
+  { name: "Sitemap tests", cmd: "npm run test:sitemap" },
   { name: "Build", cmd: "npm run build" },
   { name: "Link check", cmd: "npm run check:links" },
   { name: "Secret scan", cmd: "npm run check:secrets" },

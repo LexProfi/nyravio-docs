@@ -16,6 +16,7 @@ name: nyravio-docs
 services:
   docs:
     build:
+      # Use the local Git checkout. The build reads filtered history via BuildKit.
       context: ..
       dockerfile: deploy/Dockerfile
       args:

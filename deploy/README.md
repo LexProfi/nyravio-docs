@@ -4,7 +4,8 @@ Production deployment of the Nyravio documentation portal using Docker, Caddy, a
 
 ## Prerequisites
 
-- Docker Engine ≥ 24.0 with Docker Compose V2
+- Docker Engine ≥ 24.0 with BuildKit and Docker Compose V2
+- A normal Git clone with full history and a local `.git/` directory
 - Existing Traefik reverse proxy with Let's Encrypt (for production)
 - DNS record `docs.nyravio.com` → server IP (for production)
 
@@ -81,12 +82,31 @@ NYRAVIO_DOCS_PORT=3002
 
 ```bash
 cd /path/to/nyravio-docs/deploy
-docker compose down
 git -C .. pull --ff-only
 docker compose up -d --build --wait docs
 ```
 
+If the installation uses a root environment file, keep the existing `--env-file ../.env` option immediately after `docker compose`. The service can stay up while the new image builds.
+
+### Sitemap dates
+
+Both `npm run build` and the Docker build derive UTC dates from Git committer timestamps. BuildKit mounts Git objects and revision metadata in the builder. Caddy receives only the compiled site and server configuration. A stale host JSON file is ignored. For shallow clones, run `git fetch --unshallow` once. Use `npm run dev` for uncommitted page edits. Production builds require committed documentation sources.
+
+Changes to page text, frontmatter, inline structured data and links are tracked with the source file. Local MDX content imports with explicit relative paths are followed. Global SEO settings and the default social image affect every page. Navigation, styling, analytics and builds alone should leave dates unchanged.
+
+For a material change in a shared layout or generated structured data that the source imports cannot identify, include a Git trailer in the final commit on the deployment branch. Keep it when squashing. Specify just the affected paths, separated by spaces, or `*` for a genuine site-wide content change.
+
+```text
+Sitemap-Impact: /installation/docker/ /getting-started/
+```
+
 ### Verify after update
+
+From a checkout of the same revision with Node.js 22 and dependencies installed, run the full HTTP check. This can run on a workstation without installing Node.js on the VPS.
+
+```bash
+npm run check:sitemap -- https://docs.nyravio.com
+```
 
 ```bash
 # Health

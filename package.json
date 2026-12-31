@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "npm run build:sitemap-data && astro build && npm run check:sitemap",
+    "check:sitemap": "node scripts/check-sitemap.js",
+    "test:sitemap": "node --test scripts/sitemap.test.js",
     "preview": "astro preview",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -40,6 +42,7 @@
     "eslint": "^9.28.0",
     "prettier": "^3.5.0",
     "prettier-plugin-astro": "^0.14.0",
+    "sax": "1.6.1",
     "serve": "^14.2.8",
     "typescript-eslint": "^8.33.0"
   },
