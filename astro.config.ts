@@ -129,6 +129,19 @@ export default defineConfig({
           ],
         },
         {
+          label: "User Guide",
+          items: [
+            { label: "Conversations", slug: "user-guide/conversations" },
+            { label: "Knowledge & Collections", slug: "user-guide/knowledge" },
+            { label: "Projects & Access", slug: "user-guide/projects" },
+            { label: "Memory", slug: "user-guide/memory" },
+            { label: "Canvas", slug: "user-guide/canvas" },
+            { label: "Sharing", slug: "user-guide/sharing" },
+            { label: "Tools & MCP", slug: "user-guide/tools" },
+            { label: "Tasks & Agent Mode", slug: "user-guide/tasks" },
+          ],
+        },
+        {
           label: "Installation",
           items: [
             { label: "Docker Installation", slug: "installation/docker" },
@@ -175,6 +188,8 @@ export default defineConfig({
           label: "Administration",
           items: [
             { label: "Security", slug: "administration/security" },
+            { label: "Users, Groups & Permissions", slug: "administration/access" },
+            { label: "Authentication", slug: "administration/authentication" },
             { label: "Updates", slug: "administration/updates" },
             { label: "Backup", slug: "administration/backup" },
             { label: "Recovery", slug: "administration/recovery" },

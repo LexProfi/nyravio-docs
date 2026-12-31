@@ -19,19 +19,17 @@ Before going live:
 
 ## Environment configuration
 
-### Required secrets
+### Deployment secrets
 
 All secrets must be unique per deployment. Never reuse secrets across environments.
 
 | Variable | Purpose | Generator |
 |---|---|---|
-| `NYRAVIO_SIGNING_SECRET` | JWT token signing (≥ 32 bytes) | `openssl rand -base64 48` |
-| `NYRAVIO_ADMIN_ENCRYPTION_KEY` | Credential encryption (≥ 32 chars) | `openssl rand -base64 32` |
+| `NYRAVIO_SIGNING_SECRET` | Signing and current administrative encryption | `openssl rand -base64 48` |
+| `NYRAVIO_ADMIN_ENCRYPTION_KEY` | Legacy decryption | Preserve the original value |
 | `POSTGRES_PASSWORD` | Database authentication | `openssl rand -base64 24` |
 
-:::danger
-If you lose `NYRAVIO_ADMIN_ENCRYPTION_KEY`, encrypted credentials stored in the database (LLM provider keys, tool server credentials, MCP connection secrets) **cannot be decrypted** — even if the database is restored correctly. Always include `.env` in your backup procedures.
-:::
+See [Credential protection](/administration/security/#credential-protection) before rotating any secret. Back up the MCP keyring when in use.
 
 ### Port binding
 
@@ -94,21 +92,7 @@ curl -sf http://localhost:8080/health/ready && echo "OK" || echo "NOT READY"
 
 ## Database
 
-### External PostgreSQL
-
-To use an external PostgreSQL instance instead of the bundled container:
-
-1. Install the **pgvector** extension on your PostgreSQL 16 server
-2. Create the database and user
-3. Update `.env` with connection details
-4. Remove or comment out the `db` service in `compose.yaml`
-5. Update `SPRING_DATASOURCE_URL` in the nyravio service environment
-
-Flyway migrations run automatically on first startup.
-
-### Persistence
-
-Database data is stored in the `pgdata` Docker volume. User uploads are stored in the `uploads` volume. Both must be included in your backup strategy.
+Follow [Database](/configuration/database/) to connect external PostgreSQL. With bundled services, preserve the active database volume and `uploads` together. Check which volume is selected before upgrading.
 
 ## Operational readiness
 

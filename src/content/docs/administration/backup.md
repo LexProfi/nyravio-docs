@@ -13,8 +13,10 @@ A complete Nyravio backup consists of four artifacts stored together in a dedica
 | Metadata | `backup-metadata.json` | Checksums, image identity, versions (no secrets) |
 
 :::danger
-Without the original `NYRAVIO_ADMIN_ENCRYPTION_KEY`, encrypted credentials in the database (LLM provider keys, tool server credentials, MCP connection secrets) **cannot be decrypted** — even if the database is restored correctly. Always back up `.env` alongside the database dump.
+Save the original `NYRAVIO_SIGNING_SECRET` for current administrative credentials, `NYRAVIO_ADMIN_ENCRYPTION_KEY` for legacy data and all `NYRAVIO_MCP_MASTER_KEYS` used by MCP. Generating new secrets cannot recover old values.
 :::
+
+Use Bash from the product root with the bundled database, a single `compose.yaml`, jq and secrets in `.env`. Keep a protected copy of the matching Compose file alongside the backup. Remove shell overrides first. Use a dedicated Bash process without command tracing. The check below compares the saved configuration with the running application without printing credentials. External databases require a separate procedure. If the script exits after stopping the app, investigate the failure before restarting it. Never restore an incomplete backup.
 
 ## Create a backup
 
@@ -23,6 +25,15 @@ Each backup is written to an atomically unique directory created with restricted
 ```bash
 set -euo pipefail
 umask 077
+
+# Avoid shell values shadowing the deployment files.
+for key in $(compgen -e); do
+  case "$key" in
+    NYRAVIO_BACKUP_DIR) ;;
+    NYRAVIO_*|POSTGRES_*|SPRING_DATASOURCE_*|JAVA_TOOL_OPTIONS|COMPOSE_FILE|COMPOSE_ENV_FILES|COMPOSE_PROJECT_NAME|COMPOSE_DISABLE_ENV_FILE)
+      echo "Unset $key before continuing"; exit 1 ;;
+  esac
+done
 
 # ── Configuration ──
 BACKUP_ROOT="${NYRAVIO_BACKUP_DIR:-$HOME/nyravio-backups}"
@@ -50,6 +61,27 @@ if [ -z "$DB_CONTAINER" ]; then
 fi
 DB_USER=$(docker exec "$DB_CONTAINER" printenv POSTGRES_USER)
 DB_NAME=$(docker exec "$DB_CONTAINER" printenv POSTGRES_DB)
+
+# Capture actual volume identities before stopping the application.
+volume_name() {
+  docker inspect "$1" | jq -er --arg path "$2" '.[0].Mounts[] |
+    select(.Type == "volume" and .Destination == $path) | .Name'
+}
+DB_VOLUME=$(volume_name "$DB_CONTAINER" /var/lib/postgresql/data)
+UPLOADS_VOLUME=$(volume_name "$APP_CONTAINER" /app/data/uploads)
+
+# Refuse a stale .env before stopping services. Compare values inside jq.
+docker compose --file compose.yaml --env-file "$BACKUP_DIR/env.backup" config --format json |
+  jq -e --slurpfile app <(docker inspect "$APP_CONTAINER") '
+    .services.nyravio.environment as $env |
+    $app[0][0].Config.Env as $live |
+    all(["NYRAVIO_SIGNING_SECRET", "NYRAVIO_ADMIN_ENCRYPTION_KEY",
+         "NYRAVIO_MCP_MASTER_KEYS", "SPRING_DATASOURCE_URL",
+         "SPRING_DATASOURCE_USERNAME", "SPRING_DATASOURCE_PASSWORD"][];
+        . as $k | ($env[$k] | type) == "string" and
+        ($live | index($k + "=" + $env[$k])) != null)' >/dev/null || {
+    echo "Error: check the saved secrets and datasource against the running app"; exit 1
+  }
 
 # 5. Stop the application for a consistent snapshot
 docker compose stop nyravio
@@ -83,6 +115,8 @@ cat > "$BACKUP_DIR/backup-metadata.json" <<EOF
   "pg_version": "$PG_VERSION",
   "db_user": "$DB_USER",
   "db_name": "$DB_NAME",
+  "db_volume": "$DB_VOLUME",
+  "uploads_volume": "$UPLOADS_VOLUME",
   "dump_sha256": "$DUMP_SHA256",
   "dump_size_bytes": $DUMP_SIZE,
   "uploads_sha256": "$UPLOADS_SHA256",
@@ -154,7 +188,7 @@ Store image archives outside the project tree alongside your backups.
 Run the automated backup test script to verify your backup/restore pipeline:
 
 ```bash
-bash scripts/ci/backup-test.sh
+NYRAVIO_IMAGE="$APP_IMAGE" bash scripts/ci/backup-test.sh
 ```
 
 This creates an isolated environment, writes test data, creates a backup, restores it, and verifies data integrity including encrypted credential decryption.

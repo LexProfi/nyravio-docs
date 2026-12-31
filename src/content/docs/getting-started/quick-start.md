@@ -7,9 +7,7 @@ This guide walks you through building and running Nyravio from source. For produ
 
 ## Prerequisites
 
-- Docker Engine ≥ 24.0 with Docker Compose V2
-- 2 CPU cores and 4 GB RAM (minimum)
-- Access to a supported AI provider or local model server
+Check [System Requirements](/getting-started/system-requirements/). You can install without provider credentials. You will need a reachable model for the first conversation.
 
 ## Steps
 
@@ -28,8 +26,8 @@ bash setup.sh
 
 The script creates a `.env` file from `.env.example` and generates all required secrets:
 
-- `NYRAVIO_SIGNING_SECRET` — JWT signing key
-- `NYRAVIO_ADMIN_ENCRYPTION_KEY` — encryption key for stored credentials
+- `NYRAVIO_SIGNING_SECRET` — signing secret and source of the administrative encryption key
+- `NYRAVIO_ADMIN_ENCRYPTION_KEY` — legacy decryption key
 - `POSTGRES_PASSWORD` — PostgreSQL password
 - `NYRAVIO_SETUP_TOKEN` — one-time setup wizard token
 
@@ -51,7 +49,12 @@ The first build takes several minutes. Subsequent starts are faster.
 
 ### 4. Open the application
 
-Navigate to **http://localhost:8080** in your browser.
+Check the service status and wait for readiness before opening **http://localhost:8080**.
+
+```bash
+docker compose ps
+curl -fsS http://localhost:8080/health/ready
+```
 
 You will see the initial setup screen. Continue to [First-Time Setup](/getting-started/first-time-setup/) for the next steps.
 

@@ -3,68 +3,24 @@ title: Database
 description: PostgreSQL configuration and external database setup for Nyravio.
 ---
 
-Nyravio uses **PostgreSQL 16** with the **pgvector** extension for data storage and vector search.
+## Bundled database
 
-## Default configuration
-
-The default `compose.yaml` includes a managed PostgreSQL instance. No external database setup is required for typical deployments.
-
-```yaml
-db:
-  image: pgvector/pgvector:pg16
-  environment:
-    POSTGRES_DB: ${POSTGRES_DB:-nyravio}
-    POSTGRES_USER: ${POSTGRES_USER:-nyravio}
-    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
-  volumes:
-    - pgdata:/var/lib/postgresql/data
-```
-
-Data is stored in the `pgdata` Docker volume and persists across container restarts.
-
-## Configuration variables
-
-| Variable | Default | Description |
-|---|---|---|
-| `POSTGRES_DB` | `nyravio` | Database name |
-| `POSTGRES_USER` | `nyravio` | Database user |
-| `POSTGRES_PASSWORD` | *(required)* | Database password |
+Compose builds PostgreSQL 16 with pgvector from `deploy/pgvector`. It mounts the named volume selected by `NYRAVIO_PGDATA_VOLUME` at `/var/lib/postgresql/data`. The default is `pgdata`. See [Updates](/administration/updates/) before moving an existing cluster to Alpine.
 
 ## External PostgreSQL
 
-To use an external PostgreSQL server:
+1. Provision PostgreSQL 16 with pgvector available. Create a dedicated database and login. Have the database administrator enable `vector` in that database and grant the application the schema permissions needed for migrations.
+2. In `compose.yaml` remove the `db` service, its entry under `nyravio.depends_on` and unused database volumes. Keep the Tika dependency and `uploads`.
+3. Replace the three existing datasource values under `nyravio.environment`. For example, with the host and database name adjusted for your network, use the following mapping. Store the login and password in the protected `.env` file.
 
-### Requirements
+```yaml
+SPRING_DATASOURCE_URL: jdbc:postgresql://db.example.com:5432/nyravio
+SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:?Set POSTGRES_USER}
+SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+```
 
-- PostgreSQL **16** (major version must match)
-- **pgvector** extension installed and available
-- A dedicated database and user for Nyravio
-
-### Setup steps
-
-1. **Install pgvector** on your PostgreSQL server. Refer to the [pgvector installation guide](https://github.com/pgvector/pgvector#installation).
-
-2. **Create the database and user:**
-
-   ```sql
-   CREATE USER nyravio WITH PASSWORD 'your-secure-password';
-   CREATE DATABASE nyravio OWNER nyravio;
-   ```
-
-3. **Update your `.env`** with the external connection details.
-
-4. **Modify `compose.yaml`** — remove or comment out the `db` service and the `pgdata` volume. Update the nyravio service environment:
-
-   ```yaml
-   services:
-     nyravio:
-       environment:
-         SPRING_DATASOURCE_URL: jdbc:postgresql://your-db-host:5432/nyravio
-         SPRING_DATASOURCE_USERNAME: nyravio
-         SPRING_DATASOURCE_PASSWORD: your-secure-password
-   ```
-
-5. **Start Nyravio** — Flyway migrations run automatically on first startup and create all required tables and extensions.
+4. Verify connectivity from the application network, start the service and inspect Flyway logs. Migration V34 can fall back to a text column if the extension is unavailable. Confirm the resulting embedding column type before importing documents.
+5. Arrange database-native backups alongside the uploads and application secrets. The bundled [backup procedure](/administration/backup/) expects a local `db` container.
 
 ## Migrations
 
@@ -79,6 +35,21 @@ If a migration fails:
 1. Check application logs for the specific error
 2. Restore from backup if needed (see [Recovery](/administration/recovery/))
 3. Report the issue with the migration error message
+
+## Check vector dimensions
+
+For a running bundled PostgreSQL service, inspect the embedding columns without changing the schema.
+
+```bash
+docker compose exec -T db sh -c 'psql -X -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1' <<'SQL'
+SELECT attrelid::regclass AS table_name, format_type(atttypid, atttypmod) AS column_type
+FROM pg_attribute
+WHERE attrelid IN (to_regclass('public.document_chunks'), to_regclass('public.chat_messages'))
+  AND attname = 'embedding' AND NOT attisdropped;
+SQL
+```
+
+For `vector(1536)`, the backend must use 1,536 dimensions. If startup reports a mismatch after a configuration change, restore the matching value and review the [embedding settings](/configuration/document-processing/#embeddings). A `text` column has no fixed pgvector dimension. Check the startup logs for the selected index implementation.
 
 ## Connection pool
 

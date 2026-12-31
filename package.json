@@ -42,5 +42,11 @@
     "prettier-plugin-astro": "^0.14.0",
     "serve": "^14.2.8",
     "typescript-eslint": "^8.33.0"
+  },
+  "overrides": {
+    "svgo": {
+      "css-select": "7.0.0",
+      "css-what": "8.1.0"
+    }
   }
 }

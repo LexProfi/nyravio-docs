@@ -3,87 +3,41 @@ title: Document Processing
 description: Configure document ingestion and content extraction in Nyravio.
 ---
 
-Nyravio uses **Apache Tika** for extracting text content from uploaded documents. This enables the knowledge base, semantic search, and document-based context.
+## Extraction service
 
-## Default configuration
+Compose builds `nyravio-tika:local` from `deploy/tika` and connects the application to `http://tika:9998` over the internal network. Check `docker compose ps tika` for health and `docker compose logs --tail=50 tika` for extraction errors. Keep logs private.
 
-Apache Tika is included in the default `compose.yaml` as a dedicated service:
+## From upload to search
 
-```yaml
-tika:
-  image: apache/tika:3.1.0.0
-  restart: unless-stopped
-  healthcheck:
-    test: ["CMD-SHELL", "curl -sf http://localhost:9998/tika > /dev/null 2>&1 || bash -c 'echo > /dev/tcp/localhost/9998' 2>/dev/null"]
-    interval: 10s
-    timeout: 5s
-    retries: 5
-    start_period: 30s
-  deploy:
-    resources:
-      limits:
-        memory: 1g
-```
+See [Knowledge & Collections](/user-guide/knowledge/) for the upload workflow. The application extracts text, splits it into chunks and can use embeddings for semantic retrieval. Tika support for a format alone does not guarantee the upload will be accepted.
 
-The Nyravio application connects to Tika via the internal service configuration:
+## Embeddings
 
-```
-NYRAVIO_SERVICES_EXTRACTOR_URL=http://tika:9998
-```
+The backend uses a separate OpenAI-compatible embedding endpoint. Saving a chat connection alone does not configure document embeddings.
 
-No additional configuration is required for the default setup.
+1. Set `nyravio.services.embedding-url` to the service root. The adapter appends `/v1/embeddings`. A URL that already ends in `/v1` would duplicate that segment.
+2. Select `nyravio.embedding.model` and check `nyravio.embedding.dimensions`. The defaults are `text-embedding-3-small` and `1536`. The endpoint must accept the requested dimensions and return matching vectors. The adapter does not attach a chat provider’s API key.
+3. Check for a tenant-specific encoder override if requests reach an unexpected service. In Compose, pass backend settings explicitly under `nyravio.environment`. The stock Compose file does not forward embedding settings from `.env`.
+4. Recreate the application and test a [collection search](/user-guide/knowledge/#create-a-searchable-collection) with a distinctive phrase.
 
-## Supported formats
+Existing pgvector columns must match the configured dimensions at startup. Before changing an existing installation, [inspect the stored dimensions](/configuration/database/#check-vector-dimensions) and plan how to re-embed older content.
 
-Apache Tika supports a wide range of document formats, including:
+## Resource limits
 
-- **Documents**: PDF, DOCX, DOC, ODT, RTF, TXT
-- **Spreadsheets**: XLSX, XLS, ODS, CSV
-- **Presentations**: PPTX, PPT, ODP
-- **Email**: EML, MSG
-- **Web**: HTML, XML
-- **Other**: EPUB, Markdown
+The application sets both multipart file and total request limits to `100MB`. Multipart overhead counts toward the request limit. Check the proxy limit as well. Split oversized documents before uploading. Raising Tika's default Compose memory limit of `1g` only helps when extraction runs out of memory after upload.
 
-## Knowledge base workflow
+## Chat attachments
 
-1. **Upload** — documents are uploaded through the application interface
-2. **Extraction** — Tika extracts text content from the document
-3. **Chunking** — extracted text is split into manageable segments
-4. **Embedding** — chunks are converted to vector embeddings (requires an embedding provider)
-5. **Storage** — embeddings are stored in PostgreSQL with pgvector
-6. **Retrieval** — semantic search finds relevant passages during conversations
+The chat upload interface allows up to 10 files of up to 100 MiB each, subject to the request limits above. The server applies stricter limits when preparing text for a model request.
 
-### Embedding provider
-
-To enable semantic search, configure an embedding provider:
-
-1. Navigate to **Settings > Providers**
-2. Add an OpenAI-compatible provider with embedding support
-3. Configure the embedding model
-
-Without an embedding provider, documents can still be uploaded and viewed, but semantic search will not be available.
-
-## Knowledge organization
-
-Documents can be organized into collections:
-
-| Collection type | Scope |
+| Limit for one message | Server behavior |
 |---|---|
-| **Personal** | Private to the user |
-| **Shared** | Available to workspace members |
-| **Project-scoped** | Associated with a specific project |
+| 8 distinct attachments | Additional file IDs cause the request to fail. |
+| 12,000,000 bytes per file | A larger attachment can upload successfully and still fail extraction for chat. |
+| 16,000 characters per file | The server takes a prefix of the extracted text. |
+| 48,000 characters in total | Files use the remaining allowance in order. If none remains for another file, the request fails. |
 
-## Resource considerations
-
-Apache Tika's memory usage depends on the size and complexity of processed documents. The default limit of 1 GB is suitable for most workloads. For large documents (100+ MB PDFs), you may need to increase the memory limit:
-
-```yaml
-tika:
-  deploy:
-    resources:
-      limits:
-        memory: 2g
-```
+For example, three long attachments can exhaust the text allowance before a fourth is processed. Split the request or use [a collection](/user-guide/knowledge/) to search across larger documents. These limits apply to direct chat attachments.
 
 ## File storage
 
@@ -91,5 +45,5 @@ Uploaded files are stored in the `uploads` Docker volume at `/app/data/uploads` 
 
 ## Next steps
 
-- [Model Providers](/configuration/model-providers/) — configure embedding providers
+- [Model Providers](/configuration/model-providers/) — register a model for chat
 - [Backup](/administration/backup/) — back up uploaded files

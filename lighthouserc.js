@@ -1,7 +1,7 @@
 export default {
   ci: {
     collect: {
-      startServerCommand: "npx serve dist -l 4323 -s",
+      startServerCommand: "npx serve dist -l 4323",
       startServerReadyPattern: "Accepting connections",
       url: [
         "http://localhost:4323/getting-started/",
