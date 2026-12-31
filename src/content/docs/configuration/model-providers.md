@@ -1,87 +1,40 @@
 ---
 title: Model Providers
-description: Configure AI model providers in Nyravio — OpenAI, Anthropic, Google, Ollama, and OpenAI-compatible services.
+description: Connect a model endpoint, register a chat model and verify access from a user account.
 ---
 
-Nyravio supports multiple AI model providers simultaneously. Provider connections are configured through the application interface at **Settings > Providers**.
+## Connect an endpoint
 
-## Supported providers
+Sign in as an administrator. Open **Settings → Admin → LLM Providers → Add provider**. Choose the protocol that your endpoint implements.
 
-### OpenAI
-
-Connects to the OpenAI API and any OpenAI-compatible service.
-
-- **API key**: Your OpenAI API key
-- **Base URL**: `https://api.openai.com/v1` (default) or a custom endpoint
-- **Models**: GPT-4o, GPT-4, GPT-3.5, and other OpenAI models
-
-The OpenAI adapter also works with services that implement the OpenAI-compatible API, including:
-- Azure OpenAI Service
-- OpenRouter
-- Together AI
-- Self-hosted inference servers (vLLM, LiteLLM, LocalAI)
-
-### Anthropic
-
-Connects to Anthropic's Claude models.
-
-- **API key**: Your Anthropic API key
-- **Models**: Claude 4 (Opus, Sonnet), Claude 3.5, and other Claude models
-
-### Google AI
-
-Connects to Google's Gemini models.
-
-- **API key**: Your Google AI API key
-- **Models**: Gemini 2.5, Gemini 2.0, and other Gemini models
-
-### Local (Ollama)
-
-Connects to locally running models via Ollama.
-
-- **Base URL**: `http://host.docker.internal:11434` (from Docker) or `http://localhost:11434`
-- **No API key required**
-- **Models**: Any model available in your Ollama installation
-
-For Docker deployments, use `host.docker.internal` to reach Ollama running on the host machine. On Linux, you may need to add `--add-host=host.docker.internal:host-gateway` to your Docker configuration.
-
-## Provider configuration
-
-Providers are managed through the web interface:
-
-1. Navigate to **Settings > Providers**
-2. Add a new provider connection
-3. Select the provider type
-4. Enter the required credentials
-5. Test the connection
-6. Save
-
-Credentials are encrypted at rest using `NYRAVIO_ADMIN_ENCRYPTION_KEY`.
-
-## Model catalog
-
-After configuring providers, available models appear in the model catalog. You can:
-
-- View available models from all connected providers
-- Configure model capabilities and availability
-- Set default models for different use cases
-- Manage model access and visibility
-
-## Additional capabilities
-
-Beyond text generation, providers can support:
-
-| Capability | Providers |
+| Provider type | Endpoint |
 |---|---|
-| **Embeddings** | OpenAI-compatible providers |
-| **Image generation** | OpenAI (DALL-E) |
-| **Speech-to-text** | OpenAI (Whisper) |
-| **Web search** | Configurable adapters |
+| OpenAI Compatible | OpenAI or a compatible service |
+| Anthropic | Anthropic API |
+| Google | Google model API |
+| Local | A local server such as [Ollama](/configuration/local-models/) |
 
-Configure embedding providers to enable semantic document search and knowledge retrieval.
+1. Give the connection a recognizable name. Check the base URL from the application network.
+2. Choose the authentication strategy required by the endpoint. Enter its credentials or use the operator-managed option below. Only use **None** for a trusted service that permits unauthenticated requests.
+3. To restrict the connection, enter comma-separated model IDs in **Allowed models**. Enable the connection and save.
+4. Choose **Test connection**. Use **Check a specific model** to check an individual ID. Repeat the test after rotating credentials.
 
-## Next steps
+A `401` indicates an authentication failure. For `403`, check permission to read metadata. A `404` can mean that the model is unavailable or the endpoint does not support the discovery request. Even a successful metadata check leaves generation untested. Send a message after registering the model.
 
-- [Local Models](/configuration/local-models/) — detailed Ollama configuration
-- [Environment Variables](/configuration/environment-variables/) — encryption key configuration
-- [Security](/administration/security/) — credential protection
+### Operator-managed credentials
+
+For a new connection, clear **Enabled** and save without a key or custom headers. If the UI blocks new keys, choose **None** temporarily while the connection is disabled. Give the operator the saved connection index and the intended authentication strategy.
+
+The operator must configure exactly one `nyravio.provider-secrets.bindings` entry for the tenant ID and connection index. The provider type, base URL and authentication strategy must match the final connection settings exactly. Use an `env:VARIABLE_NAME` or `file:/absolute/path` reference accessible inside the application container. Use HTTPS. Only **Local** connections can use HTTP with this option.
+
+Once the binding is active, edit the connection, choose the intended authentication strategy and select **Use operator-managed credential**. Saving removes any stored key and custom headers. Enable the connection, save and test it.
+
+## Register a chat model
+
+1. Open **Settings → Admin → Model Management → Add model**. Select the saved connection.
+2. Browse available models or enter the exact **Base model ID**. Give the registration a distinct **Display name**. For [Ollama](/configuration/local-models/#register-an-installed-model), check the native protocol setting.
+3. Set the context window and output limit to fit the running model. The input budget must also cover instructions, history and tools. Enable **Function calling** only after verifying structured tool support.
+4. Set **Visibility**. Choose **Group restricted** for [selected groups](/administration/access/) or **Organization-wide** for general workspace use. Save the registration.
+5. Sign in as an intended user. Open a new [conversation](/user-guide/conversations/), select the display name and send a short question. Verify a complete response before enabling additional capabilities.
+
+If another administrator changed the configuration while you were editing, reload the latest settings and review the differences before saving again. For an empty picker, check [Troubleshooting](/reference/troubleshooting/#models-not-appearing).

@@ -2,6 +2,17 @@ import { test, expect } from "@playwright/test";
 import { injectAxe, getViolations } from "axe-playwright";
 
 const pages = [
+  { name: "Conversations", path: "/user-guide/conversations/" },
+  { name: "Knowledge & Collections", path: "/user-guide/knowledge/" },
+  { name: "Projects & Access", path: "/user-guide/projects/" },
+  { name: "Memory", path: "/user-guide/memory/" },
+  { name: "Canvas", path: "/user-guide/canvas/" },
+  { name: "Sharing", path: "/user-guide/sharing/" },
+  { name: "Tools & MCP", path: "/user-guide/tools/" },
+  { name: "Tasks & Agent Mode", path: "/user-guide/tasks/" },
+  { name: "Users, Groups & Permissions", path: "/administration/access/" },
+  { name: "Authentication", path: "/administration/authentication/" },
+
   { name: "Introduction", path: "/getting-started/" },
   { name: "Quick Start", path: "/getting-started/quick-start/" },
   { name: "Docker Install", path: "/installation/docker/" },
@@ -34,3 +45,23 @@ for (const { name, path } of pages) {
     ).toBe(0);
   });
 }
+
+test("dark mode distinguishes configuration names from surrounding prose", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/configuration/environment-variables/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+
+  const variable = page.locator("main li").getByText("NYRAVIO_SIGNING_SECRET", { exact: true });
+  const styles = await variable.evaluate((el) => ({
+    code: getComputedStyle(el).color,
+    prose: getComputedStyle(el.parentElement ?? el).color,
+    background: getComputedStyle(el).backgroundColor,
+    canvas: getComputedStyle(document.body).backgroundColor,
+  }));
+  expect(styles.code).not.toBe(styles.prose);
+  expect(styles.background).not.toBe(styles.canvas);
+  expect(styles.background).not.toBe("rgba(0, 0, 0, 0)");
+
+  await injectAxe(page);
+  expect(await getViolations(page, undefined, { runOnly: ["color-contrast"] })).toEqual([]);
+});

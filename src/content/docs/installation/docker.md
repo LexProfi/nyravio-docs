@@ -5,140 +5,45 @@ description: Install and run Nyravio using Docker and Docker Compose with prebui
 
 This guide covers running Nyravio with Docker Compose, including both building from source and using prebuilt images.
 
-## Prerequisites
-
-- Docker Engine ≥ 24.0 with Docker Compose V2
-- 2 CPU cores and 4 GB RAM (minimum); 4 cores and 8 GB recommended
-- Port 8080 available (configurable)
-
 ## Build from source
 
-Build from source when you want the latest development state or need to modify the code.
+Follow [Quick Start](/getting-started/quick-start/) for prerequisites, setup and launch. The default Compose project builds three images locally.
 
-### 1. Clone and configure
+| Service | Build context | Default image | Internal port |
+|---|---|---|---|
+| `nyravio` | `.` | `nyravio:local` | 8080 |
+| `db` | `./deploy/pgvector` | `nyravio-pgvector:local` | 5432 |
+| `tika` | `./deploy/tika` | `nyravio-tika:local` | 9998 |
 
-```bash
-git clone https://github.com/LexProfi/Nyravio.git
-cd Nyravio
-bash setup.sh
-```
-
-The `setup.sh` script creates a `.env` file and generates all required secrets automatically. It is safe to re-run — existing values are never overwritten.
-
-### 2. Start the services
-
-```bash
-docker compose up -d --build
-```
-
-This builds the application image and starts three services:
-
-| Service | Description | Port |
-|---|---|---|
-| `nyravio` | Application (API + frontend) | 8080 |
-| `db` | PostgreSQL 16 with pgvector | 5432 (internal) |
-| `tika` | Apache Tika document processor | 9998 (internal) |
-
-### 3. Verify
-
-```bash
-# Check all services are running
-docker compose ps
-
-# Check application health
-curl http://localhost:8080/health/ready
-```
+Only the application port is published. See [Production Deployment](/installation/production-deployment/) before exposing it.
 
 ## Prebuilt Docker images
 
-:::note
-No stable releases have been published yet. The instructions below describe the intended workflow once versioned images are available on GitHub Container Registry (GHCR).
-:::
-
-### Run a specific version
+The published application image still needs PostgreSQL and Tika. Choose a [release](https://github.com/LexProfi/Nyravio/releases) with a published image. In Bash, enter its version without the leading `v`. Use the corresponding source tree to build the two supporting services.
 
 ```bash
-# Download compose.yaml and setup script
-curl -sSfLO https://raw.githubusercontent.com/LexProfi/Nyravio/main/compose.yaml
-curl -sSfLO https://raw.githubusercontent.com/LexProfi/Nyravio/main/setup.sh
+read -rp 'Release number without v: ' release
+git clone --branch "v$release" --depth 1 https://github.com/LexProfi/Nyravio.git
+cd Nyravio
 bash setup.sh
-
-# Start with a specific published version
-NYRAVIO_IMAGE=ghcr.io/lexprofi/nyravio:VERSION docker compose up -d --no-build
+docker compose build db tika
+image="ghcr.io/lexprofi/nyravio:$release"
+docker pull "$image"
+docker image inspect --format '{{index .RepoDigests 0}}' "$image"
 ```
 
-### Pin by digest (recommended for production)
+Compare the digest with the published image metadata. Set `NYRAVIO_IMAGE` in `.env` to the complete verified reference including `@sha256:` and the digest. Keep this setting for later Compose commands. Avoid rebuilding the application under a registry tag.
 
 ```bash
-# Get the digest for a specific version
-docker inspect --format='{{index .RepoDigests 0}}' ghcr.io/lexprofi/nyravio:VERSION
-
-# Pin to exact digest
-NYRAVIO_IMAGE=ghcr.io/lexprofi/nyravio@sha256:DIGEST docker compose up -d --no-build
+docker compose up -d --no-build
+docker compose ps
+curl -fsS http://localhost:8080/health/ready
 ```
 
-### Image channels
+Wait for readiness, then complete [First-Time Setup](/getting-started/first-time-setup/).
 
-| Tag pattern | Description |
-|---|---|
-| `latest` | Most recent stable release (no prerelease suffix) |
-| `X.Y.Z` | Specific version (immutable once published) |
-| `X.Y.Z-beta.N` | Prerelease versions (not promoted to `latest`) |
+## Manage containers
 
-## Services architecture
+Use `docker compose logs --tail=100 nyravio` to inspect startup, `docker compose stop` to pause the deployment and `docker compose start` to resume it. Keep logs private. Removing volumes with `down -v` destroys stored data.
 
-The default `compose.yaml` runs three services:
-
-```text
-                  ┌─────────────────────┐
-                  │      nyravio        │
-                  │  API + SPA frontend │
-                  │      :8080          │
-                  └────┬──────────┬─────┘
-                       │          │
-              ┌────────▼──┐  ┌────▼──────┐
-              │    db     │  │   tika    │
-              │ PostgreSQL│  │   Tika    │
-              │   :5432   │  │   :9998   │
-              └───────────┘  └───────────┘
-```
-
-The `nyravio` container bundles both the Spring Boot backend and the pre-built SvelteKit SPA in a single image. The backend serves the frontend as static files — no separate web server or frontend container is needed.
-
-- **nyravio** depends on `db` (healthy) and `tika` (healthy) before starting.
-- **db** uses a named volume (`pgdata`) for data persistence.
-- **nyravio** uses a named volume (`uploads`) for user-uploaded files.
-
-## Configuration
-
-Key environment variables in `.env`:
-
-| Variable | Description |
-|---|---|
-| `NYRAVIO_SIGNING_SECRET` | JWT signing key (≥ 32 bytes). Generated by `setup.sh`. |
-| `NYRAVIO_ADMIN_ENCRYPTION_KEY` | Encryption key for stored credentials. Generated by `setup.sh`. |
-| `POSTGRES_PASSWORD` | PostgreSQL password. Generated by `setup.sh`. |
-| `NYRAVIO_SETUP_TOKEN` | One-time setup wizard token. Generated by `setup.sh`. |
-| `NYRAVIO_PORT` | Host port (default: `8080`). |
-
-See [Environment Variables](/configuration/environment-variables/) for the complete reference.
-
-## Stopping and removing
-
-```bash
-# Stop services (preserves data)
-docker compose down
-
-# Stop and remove volumes (DESTROYS ALL DATA)
-docker compose down -v
-```
-
-:::danger
-`docker compose down -v` permanently deletes all data including the database, uploaded files, and all configuration stored in PostgreSQL. Always [back up](/administration/backup/) before removing volumes.
-:::
-
-## Next steps
-
-- [First-Time Setup](/getting-started/first-time-setup/) — create your admin account
-- [Production Deployment](/installation/production-deployment/) — HTTPS, reverse proxy, and hardening
-- [Environment Variables](/configuration/environment-variables/) — full configuration reference
+Before changing images, read [Updates](/administration/updates/) and preserve a [backup](/administration/backup/).

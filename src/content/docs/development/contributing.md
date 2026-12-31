@@ -24,6 +24,8 @@ Small, focused improvements are just as valuable as larger contributions.
 
 ## Development workflow
 
+Check the [product contribution guide](https://github.com/LexProfi/Nyravio/blob/main/CONTRIBUTING.md) and [CI workflow](https://github.com/LexProfi/Nyravio/blob/main/.github/workflows/ci.yml) for current requirements. Use [Local Development](/development/local-development/#verification-commands) to reproduce the relevant checks.
+
 1. Fork the repository or create a working branch from `main`
 2. Implement a focused change
 3. Include appropriate tests and documentation

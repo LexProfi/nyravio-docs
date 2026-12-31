@@ -17,6 +17,19 @@ Key proxy configuration requirements:
 - **Timeouts** — set read timeout ≥ 300s for streaming endpoints
 - **Headers** — forward `Host`, `X-Real-IP`, `X-Forwarded-For`, `X-Forwarded-Proto`
 
+## Configure the application
+
+Keep the browser UI and API on one HTTPS origin. When a trusted proxy terminates TLS and sends HTTP upstream, merge this setting into the existing service in `compose.yaml`. Setting it only in `.env` does not pass it through the default Compose file.
+
+```yaml
+services:
+  nyravio:
+    environment:
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+```
+
+Recreate the application container. Restrict the [upstream port](/installation/production-deployment/#port-binding) to the proxy, overwrite client-supplied forwarding headers and preserve the public host. Ensure Tomcat trusts the proxy address. Origin validation compares the browser origin with the scheme, hostname and port seen by the servlet.
+
 ## Nginx
 
 ```nginx
@@ -29,9 +42,11 @@ server {
 
     location / {
         proxy_pass http://127.0.0.1:8080;
-        proxy_set_header Host $host;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Port $server_port;
         proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header X-Forwarded-Proto $scheme;
 
         # SSE support — disable buffering
@@ -44,7 +59,7 @@ server {
 
 ## Caddy
 
-```caddy
+```text
 nyravio.example.com {
     reverse_proxy 127.0.0.1:8080
 }
@@ -66,6 +81,7 @@ services:
       - "traefik.http.routers.nyravio.tls.certresolver=letsencrypt"
       - "traefik.http.services.nyravio.loadbalancer.server.port=8080"
     networks:
+      - default
       - traefik
 
 networks:
@@ -75,17 +91,9 @@ networks:
 
 Adjust `entrypoints`, `certresolver`, and network name to match your Traefik configuration.
 
-## Security headers
+## Shared content
 
-When using a reverse proxy, add security headers at the proxy level:
-
-```
-Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
-X-Content-Type-Options: nosniff
-X-Frame-Options: DENY
-Referrer-Policy: strict-origin-when-cross-origin
-Permissions-Policy: camera=(), microphone=(), geolocation=()
-```
+Disable proxy caching for shared pages and API responses. Keep sensitive headers and response bodies out of request logs. Review [public sharing](/user-guide/sharing/) before enabling external access.
 
 ## Verifying HTTPS
 
@@ -93,11 +101,10 @@ After configuring your reverse proxy:
 
 ```bash
 # Check TLS
-curl -I https://nyravio.example.com/health/ready
-
-# Verify security headers
-curl -sI https://nyravio.example.com | grep -iE '(strict|x-content|x-frame|referrer|permissions)'
+curl -fsS https://nyravio.example.com/health/ready
 ```
+
+Sign in through the public address, send a short message and check that the reply streams. For a 403 with `Origin validation failed`, compare the public scheme, host and port with the values passed to the application. Check that the running container received the setting above.
 
 ## Common issues
 

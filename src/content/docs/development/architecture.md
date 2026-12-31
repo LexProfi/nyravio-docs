@@ -15,7 +15,7 @@ Nyravio separates the user-facing workspace from provider-specific model, retrie
 | Build tools | Gradle 9 (backend), Vite (frontend) |
 | Database | PostgreSQL 16, Flyway migrations |
 | Vector search | pgvector |
-| Document processing | Apache Tika 3.1 |
+| Document processing | Apache Tika |
 | Streaming | Server-Sent Events (SSE) |
 | Models | OpenAI-compatible, Anthropic, Google, Local (Ollama) |
 | Tools | Model Context Protocol (MCP) |
@@ -53,7 +53,7 @@ Nyravio separates the user-facing workspace from provider-specific model, retrie
 
 ### Frontend
 
-Presentation, input, streaming display, and accessibility. The frontend never holds privileged provider credentials or tenant-wide secrets.
+Presentation, input, streaming display, and accessibility. Administrators enter credentials in the configuration forms. The backend handles provider requests and credential storage.
 
 ### Application backend
 
@@ -74,11 +74,14 @@ Access-controlled corpus ingestion and retrieval. Open integrations work indepen
 
 ### Tool gateway
 
-Per-user and per-tenant policy enforcement, approval, rate limits, audit, and sandboxing of untrusted operations. Supports MCP 2026-07-28 (modern stateless) with legacy fallback to 2025-11-25, 2025-06-18, and 2025-03-26. Streamable HTTP transport and OAuth 2.1.
+The server checks registered model capabilities and tool permissions before dispatch. A tool can require an explicit [approval](/user-guide/tools/) before it runs.
 
-### Optional services
+### A chat request
 
-Additional retrieval, audio processing, code execution, extraction, voice, and image generation. Failure or absence is observable and cannot corrupt core state.
+1. `CompletionController` accepts the authenticated streaming request and prepares managed conversation history when requested.
+2. `CompletionService` resolves execution and selects the normal stream or agent orchestration. Context assembly accounts for available space, instructions and applicable sources.
+3. The provider adapter streams events. Tool calls can pause for approval. The client displays activity, citations and partial results as available.
+4. `ChatCompletionHandler` handles conversation persistence and execution outcomes. An interrupted reply may require explicit handling in the [conversation](/user-guide/conversations/).
 
 ## Cross-cutting invariants
 
@@ -113,7 +116,8 @@ Dedicated workspace for code, documents, tables, charts, diagrams, vector graphi
 backend/     Java backend — API, domain logic, adapters, tests
 frontend/    Svelte frontend — UI, workspaces, settings, tests
 docs/        Technical documentation
-deploy/      (not present — compose.yaml is at root)
+deploy/      PostgreSQL with pgvector and Tika image builds
+compose.yaml Application, database and extractor services
 ```
 
 For the complete directory layout, see [Repository Layout](https://github.com/LexProfi/Nyravio/blob/main/docs/REPOSITORY_LAYOUT.md).

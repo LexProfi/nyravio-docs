@@ -11,37 +11,12 @@ Nyravio is organized into two main components: a Java backend and a Svelte front
 |---|---|
 | Backend | JDK 21 (Eclipse Temurin recommended) |
 | Frontend | Node.js 22 |
-| Database | Docker (for PostgreSQL via Testcontainers) |
+| Database | Docker Compose V2 for local services and Docker for Testcontainers |
 | Build | Gradle 9 (included via wrapper) |
 
 ## Getting started
 
-```bash
-git clone https://github.com/LexProfi/Nyravio.git
-cd Nyravio
-```
-
-## Backend development
-
-```bash
-cd backend
-
-# Build and run all tests
-./gradlew build
-
-# Run the application
-./gradlew bootRun
-```
-
-### Integration tests
-
-Integration tests use Testcontainers with PostgreSQL and pgvector:
-
-```bash
-./gradlew postgresIntegrationTest
-```
-
-This requires a running Docker daemon.
+Complete the clone and configuration steps of [Quick Start](/getting-started/quick-start/) in a dedicated development checkout. Stop before starting the application container. Use fresh test data and development credentials.
 
 ### Key backend modules
 
@@ -90,22 +65,41 @@ npm run dev
 - **Tailwind CSS 4**
 - **Vite** for bundling
 
-## Running locally without full Docker
+## Run the services locally
 
-Start only the infrastructure services:
+The base Compose file keeps PostgreSQL and Tika inside Docker. To run the application on the host, create `compose.dev.yaml` beside `compose.yaml` in your development checkout.
 
-```bash
-# From the project root
-docker compose up -d db tika
-
-# Backend (from backend/)
-./gradlew bootRun
-
-# Frontend (from frontend/)
-npm run dev
+```yaml
+services:
+  db:
+    ports:
+      - "127.0.0.1:5432:5432"
+  tika:
+    ports:
+      - "127.0.0.1:9998:9998"
 ```
 
-This gives you hot-reload for both backend and frontend while using Docker only for PostgreSQL and Tika.
+From the repository root, start the dependencies. Use this Bash example only with a trusted, freshly generated `.env` and the default database name and user.
+
+```bash
+docker compose -f compose.yaml -f compose.dev.yaml up -d --build --wait db tika
+# Read only the three generated values needed by the backend.
+while IFS= read -r entry; do
+  case "$entry" in
+    NYRAVIO_SIGNING_SECRET=*|NYRAVIO_SETUP_TOKEN=*|POSTGRES_PASSWORD=*) export "$entry" ;;
+  esac
+done < .env
+export SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD:?Run setup.sh first}
+
+export SPRING_DATASOURCE_USERNAME=nyravio
+export SPRING_DATASOURCE_URL=jdbc:postgresql://127.0.0.1:5432/nyravio
+export NYRAVIO_SERVICES_ALLOW_PRIVATE_NETWORKS=true
+export NYRAVIO_SERVICES_EXTRACTOR_URL=http://127.0.0.1:9998
+cd backend
+./gradlew bootRun
+```
+
+In another terminal start the frontend as described above. Vite proxies API requests to `http://localhost:8080`. Check `/health/ready` on the backend before opening the Vite URL. If a browser write returns `Origin validation failed`, compare the Vite origin with the forwarded host. Use the [single-origin Docker deployment](/installation/docker/) for end-to-end sign-in checks. Stop both processes and run `docker compose -f compose.yaml -f compose.dev.yaml down` from the root when finished.
 
 ## Verification commands
 

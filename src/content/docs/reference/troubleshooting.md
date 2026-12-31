@@ -14,7 +14,7 @@ docker compose logs db
 
 ### Common causes
 
-1. **Missing environment variables** — ensure `.env` exists and contains all required variables. Run `bash setup.sh` to generate them.
+1. **Missing environment variables** — ensure `.env` exists and contains all required variables. On a fresh installation run `bash setup.sh`. For an existing deployment recover the original secrets from a protected backup.
 
 2. **Database not ready** — the application waits for PostgreSQL to be healthy. Check database logs:
    ```bash
@@ -31,6 +31,10 @@ docker compose logs db
    free -h
    ```
 
+## Existing database volume rejected
+
+If the database reports that a logical migration is required, preserve the original volume. Follow [Move a Debian database to Alpine](/administration/updates/#move-a-debian-database-to-alpine) before starting the upgraded application.
+
 ## Migration failures
 
 Flyway migration errors appear in the application logs:
@@ -44,7 +48,7 @@ docker compose logs nyravio | grep -i flyway
 1. If this is a fresh installation, verify PostgreSQL is running and accessible
 2. If upgrading, check that you haven't skipped versions with breaking schema changes
 3. If the database is corrupted, restore from backup (see [Recovery](/administration/recovery/))
-4. Report persistent migration issues with the full error message
+4. Report persistent migration issues with a redacted error message
 
 :::caution
 Flyway migrations are forward-only. Do not manually modify the `flyway_schema_history` table or database schema.
@@ -68,12 +72,34 @@ ss -tlnp | grep 8080
 ### Database connection failed
 
 ```bash
-# Verify database is healthy
-docker compose exec db pg_isready -U nyravio -d nyravio
-
-# Test connectivity from application container
-docker compose exec nyravio sh -c 'curl -sf http://db:5432 2>&1 || echo "port reachable"'
+docker compose exec db sh -c 'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 ```
+
+A ready database can still reject application credentials. Check the configured database name, login and application logs without printing secrets.
+
+### HTTPS requests return 403
+
+For `Origin validation failed`, check the original host, scheme and port and [configure trusted forwarding](/installation/reverse-proxy/#configure-the-application).
+
+### Large uploads fail
+
+Check the proxy and [multipart limits](/configuration/document-processing/#resource-limits) before increasing extraction memory.
+
+### A public link no longer opens
+
+Check expiry, project access, tenant policy and whether the link was replaced. If an upgrade invalidated a publication, the owner must [review and publish again](/user-guide/sharing/).
+
+### Upload succeeds but sending fails
+
+Check the [chat attachment limits](/configuration/document-processing/#chat-attachments). Try a single short text file you uploaded yourself. If a document has no usable text, inspect the extraction service before retrying.
+
+### Semantic search fails
+
+Confirm that ingestion completed and that the [embedding service](/configuration/document-processing/#embeddings) is reachable. For a request to `/v1/v1/embeddings`, remove the trailing `/v1` from the embedding service root. For a dimension mismatch, compare the model output with the [database column types](/configuration/database/#check-vector-dimensions).
+
+### MCP verification fails on a private network
+
+Confirm the **Protocol** and **Endpoint** in the tool server form. Check the [MCP network policy](/administration/security/#mcp-network-policy) separately from the extractor settings. For saved credentials, verify the original keyring is available.
 
 ## Model provider issues
 
@@ -81,32 +107,18 @@ docker compose exec nyravio sh -c 'curl -sf http://db:5432 2>&1 || echo "port re
 
 1. Verify the API key is valid
 2. Check network connectivity to the provider's API endpoint
-3. For Ollama: verify the base URL is reachable from inside Docker
+3. For host-based Ollama, check the [Docker host mapping](/configuration/local-models/#connecting-from-docker) and test from the application container
    ```bash
-   docker compose exec nyravio curl http://host.docker.internal:11434/api/tags
+   docker compose exec nyravio wget -qO- http://host.docker.internal:11434/api/tags
    ```
 
 ### Models not appearing
 
-After adding a provider, models should appear in the catalog. If they don't:
-
-1. Check the provider connection status in **Settings > Providers**
-2. Verify the API key has the necessary permissions
-3. Check application logs for provider-related errors
+A saved connection can have no registered chat models. Check the base ID, selected connection and visibility in [Model Management](/configuration/model-providers/#register-a-chat-model). For [Ollama](/configuration/local-models/), verify the protocol and installed tag.
 
 ## Setup wizard issues
 
-### "Setup token required"
-
-Docker bridge networks use internal IPs that don't match the loopback allowlist. Use the setup token from your `.env` file:
-
-```bash
-grep NYRAVIO_SETUP_TOKEN .env
-```
-
-### Setup wizard not appearing
-
-The setup wizard is only shown when no administrator account exists. If you've already completed setup, sign in normally.
+If prompted for a token, follow [First-Time Setup](/getting-started/first-time-setup/). The wizard is unavailable after the first administrator has completed setup. Use [account recovery](/administration/authentication/) if needed.
 
 ## Performance issues
 
@@ -162,8 +174,9 @@ docker compose logs --tail=50 nyravio
 
 ### Restore fails during preflight
 
-The restore procedure performs extensive preflight checks. Each error message indicates the specific mismatch. Common issues:
+The restore procedure performs extensive preflight checks. If a volume or database identity check fails, compare the recorded metadata with the running mounts and both Compose configurations before proceeding. Common issues:
 
+- **Database identity mismatch** — compare the application JDBC target with the bundled database, including the hostname and port. External database restores require a separate procedure.
 - **Image ID mismatch** — load the correct image before restoring
 - **PostgreSQL version mismatch** — restore into a compatible deployment
 - **Database credential mismatch** — the backup was created with different credentials

@@ -60,11 +60,9 @@ for (const file of files) {
     const date = execSync(`git log --follow -1 --format=%cI -- "${file}"`, {
       encoding: "utf-8",
     }).trim();
-    if (date) {
-      const slug = fileToSlug(file);
-      lastmodMap[slug] = date;
-      count++;
-    }
+    // New pages have no commit date during local verification.
+    lastmodMap[fileToSlug(file)] = date || statSync(file).mtime.toISOString();
+    count++;
   } catch {
     // Skip files with no Git history
   }

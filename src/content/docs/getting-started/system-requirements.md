@@ -9,7 +9,7 @@ description: Hardware, software, and provider requirements for running Nyravio.
 |---|---|---|
 | CPU | 2 cores | 4 cores |
 | RAM | 4 GB | 8 GB |
-| Storage | 2 GB | Depends on usage |
+| Storage | Space for images and build cache | Allow for documents, indexes and backups |
 
 Running local AI models (via Ollama) requires additional CPU, RAM, and GPU resources beyond the workspace requirements above.
 
@@ -18,42 +18,15 @@ Running local AI models (via Ollama) requires additional CPU, RAM, and GPU resou
 | Dependency | Version |
 |---|---|
 | Docker Engine | ≥ 24.0 |
-| Docker Compose | V2 (included with Docker Engine) |
+| Docker Compose | V2 plugin with `docker compose` |
+| Source checkout | Git, Bash and a secret generator such as OpenSSL |
 
-Nyravio runs as a set of Docker containers. No other software needs to be installed on the host.
+The source build downloads packages and build dependencies as well as Docker images. The application Dockerfile fetches x86_64 packages. Check architecture compatibility before building on other platforms. For an isolated network, prepare all three images and arrange access to your inference endpoints in advance.
 
-## Ports
+## Services and ports
 
-| Port | Service | Description |
-|---|---|---|
-| 8080 | Nyravio | Application (API + frontend). Configurable via `NYRAVIO_PORT`. |
-
-The default port can be changed using the `NYRAVIO_PORT` environment variable.
-
-## Database
-
-Nyravio requires **PostgreSQL 16** with the **pgvector** extension. The default Docker Compose configuration includes a managed PostgreSQL instance — no external database setup is required.
-
-If you prefer an external database, see [Database Configuration](/configuration/database/).
+The default [Docker deployment](/installation/docker/) publishes the application on port 8080. PostgreSQL 16 with pgvector and Apache Tika are internal services. Change the binding with `NYRAVIO_PORT` and use [HTTPS](/installation/reverse-proxy/) for remote access.
 
 ## AI providers
 
-Nyravio requires at least one AI model provider to function. Supported providers:
-
-- **OpenAI** — GPT models and OpenAI-compatible APIs
-- **Anthropic** — Claude models
-- **Google AI** — Gemini models
-- **Local (Ollama)** — local models on your infrastructure
-
-Provider connections are configured after installation through the application interface at **Settings > Providers**.
-
-No provider API keys are required for initial installation.
-
-## Document processing
-
-Nyravio uses **Apache Tika** for document content extraction. It is included in the default Docker Compose configuration and runs automatically — no separate setup is needed.
-
-## Network
-
-- Internet access is required only for pulling Docker images and connecting to cloud AI providers.
-- A fully air-gapped deployment is possible when using local models (Ollama) and pre-pulled Docker images.
+Installation requires no provider API keys. For chat, connect a [provider](/configuration/model-providers/) or [local model](/configuration/local-models/) reachable from the backend. Plan extra resources for local inference.

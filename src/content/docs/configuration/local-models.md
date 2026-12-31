@@ -3,7 +3,7 @@ title: Local Models
 description: Run AI models locally with Ollama and connect them to Nyravio.
 ---
 
-Nyravio supports running AI models entirely on your own infrastructure using [Ollama](https://ollama.com). This eliminates the need for external API keys and keeps all data on your machines.
+Use a reachable Ollama server for local inference. Check any separately configured tools, embedding providers and web search services before sending sensitive material.
 
 ## Prerequisites
 
@@ -25,17 +25,9 @@ ollama pull llama3.2
 ollama list
 ```
 
-## Connecting to Nyravio
+## Connecting from Docker
 
-### From Docker (default deployment)
-
-When Nyravio runs in Docker and Ollama runs on the host:
-
-1. Navigate to **Settings > Providers**
-2. Add a new **Ollama** provider
-3. Set the base URL to `http://host.docker.internal:11434`
-
-On Linux, `host.docker.internal` may not resolve by default. Add this to your Nyravio service in `compose.yaml`:
+Use the server root in the [provider form](/configuration/model-providers/). For an Ollama service on the same private Docker network, use its service name, for example `http://ollama:11434`. For a host service reachable from Docker, try `http://host.docker.internal:11434`. On Linux you may need this entry under the application service.
 
 ```yaml
 services:
@@ -44,33 +36,23 @@ services:
       - "host.docker.internal:host-gateway"
 ```
 
+Check that Ollama listens on an interface reachable from the container. Restrict access to trusted clients. Test the connection from Nyravio after recreating the container.
+
 ### From localhost
 
 If Nyravio and Ollama run on the same machine without Docker:
 
 - Base URL: `http://localhost:11434`
 
-### Remote Ollama server
+## Register an installed model
 
-For Ollama running on a separate machine:
+In **Model Management → Add model**, choose your Local connection. For native Ollama, select **Ollama native API** and **Browse models**. For an OpenAI-compatible gateway leave the native option clear. Browsing lists installed models without downloading them. Enter the full tagged ID manually if needed.
 
-- Base URL: `http://<server-ip>:11434`
-- Ensure Ollama is configured to listen on the network interface (set `OLLAMA_HOST=0.0.0.0` on the Ollama server)
+The native browser lists installed models through `/api/tags`. The Local adapter sends chat requests to `/v1/chat/completions`. A server or proxy that exposes only the discovery endpoint can list models successfully and still fail on the first message.
 
-## Hardware considerations
+Compare the detected context window with the running context. **Use running context** copies the reported value into the draft. Review limits again if the model or connection changes. Finish [registering the model](/configuration/model-providers/#register-a-chat-model).
 
-Local model performance depends heavily on hardware:
-
-| Model size | RAM (CPU) | VRAM (GPU) | Notes |
-|---|---|---|---|
-| 1B–3B | 4–6 GB | 2–4 GB | Fast on most hardware |
-| 7B–8B | 8–12 GB | 6–8 GB | Good balance of quality and speed |
-| 13B–14B | 16–24 GB | 10–16 GB | Better reasoning |
-| 30B+ | 32+ GB | 24+ GB | Near cloud-model quality |
-
-GPU acceleration (NVIDIA CUDA, Apple Metal) significantly improves inference speed.
-
-These resource requirements are **in addition to** the [Nyravio system requirements](/getting-started/system-requirements/).
+A running context of 4,096 tokens can be smaller than the model’s advertised capacity. With a 512-token output reserve, 3,584 tokens remain for instructions, messages and tools. Recheck the registration after changing the server’s context configuration.
 
 ## Troubleshooting
 
