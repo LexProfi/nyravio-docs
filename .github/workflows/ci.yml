@@ -108,6 +108,14 @@ jobs:
           echo "$HEADERS" | grep -qi "content-security-policy"
           echo "Security headers verified"
 
+      - name: Check navigation cache policy on the production server
+        run: |
+          for path in /getting-started/ /getting-started/enterprise-evaluation/ /getting-started/system-requirements/ /installation/production-deployment/ /pagefind/pagefind-entry.json; do
+            headers=$(curl -fsSI "http://127.0.0.1:3000$path")
+            echo "$headers" | grep -i '^cache-control:.*no-cache'
+          done
+          curl -sSI http://127.0.0.1:3000/not-a-guide/ | grep -i '^cache-control:.*no-store'
+
       - name: Verify non-root execution
         run: |
           CONTAINER_UID=$(docker compose -f deploy/compose.yaml exec -T docs id -u)

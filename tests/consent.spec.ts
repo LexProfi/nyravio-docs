@@ -86,12 +86,12 @@ test.describe("Consent banner", () => {
   });
 
   test("banner has privacy policy link", async ({ page }) => {
-    const link = page.locator("[data-consent] a[href='https://nyravio.com/privacy#analytics']");
+    const link = page.locator("[data-consent] a[href='https://nyravio.com/privacy/#analytics']");
     await expect(link).toBeVisible();
   });
 
   test("footer has legal links", async ({ page }) => {
-    await expect(page.locator("a[href='https://nyravio.com/privacy']")).toBeVisible();
+    await expect(page.locator("a[href='https://nyravio.com/privacy/']")).toBeVisible();
     await expect(page.locator("[data-consent-manage]")).toBeVisible();
   });
 });

@@ -188,6 +188,26 @@ button,
   scrollbar-width: thin;
 }
 
+/* Keep the footer and the last navigation links reachable before consent. */
+@media screen {
+  html {
+    scroll-padding-block-end: var(--consent-height, 0px);
+  }
+  body {
+    padding-block-end: var(--consent-height, 0px);
+  }
+}
+@media screen and (min-width: 50rem) {
+  #starlight__sidebar {
+    inset-block-end: var(--consent-height, 0px);
+  }
+}
+@media screen and (min-width: 72rem) {
+  .right-sidebar {
+    height: calc(100vh - var(--consent-height, 0px));
+  }
+}
+
 /* ── Consent banner vs mobile sidebar popover ──
    Starlight's mobile sidebar uses the CSS Popover API (top layer),
    which paints above any z-index. Hide the banner while the

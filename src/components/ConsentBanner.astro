@@ -12,7 +12,7 @@
     <p class="consent-text">
       This site uses cookies for analytics. You choose whether to allow them.
       <a
-        href="https://nyravio.com/privacy#analytics"
+        href="https://nyravio.com/privacy/#analytics"
         class="consent-link"
         target="_blank"
         rel="noopener"
@@ -162,6 +162,13 @@
   }
 
   if (banner) {
+    // Reserve the actual banner height when it wraps, is dismissed or reopens.
+    new ResizeObserver(() => {
+      document.documentElement.style.setProperty(
+        "--consent-height",
+        `${banner.getBoundingClientRect().height}px`,
+      );
+    }).observe(banner);
     const stored = localStorage.getItem("nyravio-consent");
     if (!stored) {
       banner.removeAttribute("hidden");
